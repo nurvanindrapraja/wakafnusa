@@ -37,31 +37,56 @@
             </div>
         </div>
 
-        <!-- Filter & Search -->
+        <!-- Filter, Search & Export -->
         <div class="bg-white rounded-3xl shadow-card border border-surface-100 overflow-hidden">
-            <search class="block p-5 border-b border-surface-100">
-                <form method="GET" action="{{ route('admin.pengurus-lwp.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                    <div class="md:col-span-5">
-                        <label for="admin-search-pengurus" class="block text-[10px] font-bold uppercase tracking-wider text-surface-400 mb-1">Pencarian</label>
-                        <input type="search" id="admin-search-pengurus" name="search" value="{{ $search }}" placeholder="Cari LWP PCNU, nama ketua/sekretaris, no. HP..." class="w-full px-4 py-2.5 rounded-xl border border-surface-200 text-sm focus:ring-2 focus:ring-nu-green-600 focus:border-nu-green-600">
+            <div class="p-5 border-b border-surface-100 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-surface-900">Data Entrian Pengurus LWP</h3>
+                        <p class="text-xs text-surface-400">Unduh data sesuai filter aktif dalam format Excel (.xlsx) atau PDF.</p>
                     </div>
-                    <div class="md:col-span-4">
-                        <label for="admin-filter-pcnu" class="block text-[10px] font-bold uppercase tracking-wider text-surface-400 mb-1">Filter LWP PCNU</label>
-                        <select id="admin-filter-pcnu" name="pcnu_id" class="w-full px-4 py-2.5 rounded-xl border border-surface-200 text-sm focus:ring-2 focus:ring-nu-green-600 focus:border-nu-green-600">
-                            <option value="">Semua LWP PCNU se-Jawa Timur</option>
-                            @foreach($pcnus as $pcnu)
-                                <option value="{{ $pcnu->ID_PCNU }}" {{ (string) $pcnuId === (string) $pcnu->ID_PCNU ? 'selected' : '' }}>
-                                    LWP {{ $pcnu->NAMA_PCNU }}
-                                </option>
-                            @endforeach
-                        </select>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <a href="{{ route('admin.pengurus-lwp.export', array_filter(['format' => 'excel', 'search' => $search, 'pcnu_id' => $pcnuId])) }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Download Excel
+                        </a>
+                        <a href="{{ route('admin.pengurus-lwp.export', array_filter(['format' => 'pdf', 'search' => $search, 'pcnu_id' => $pcnuId])) }}"
+                           class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition-all">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            Download PDF
+                        </a>
                     </div>
-                    <div class="md:col-span-3 flex gap-2">
-                        <button type="submit" class="flex-1 px-4 py-2.5 bg-nu-green-600 text-white text-xs font-bold rounded-xl hover:bg-nu-green-700 transition-all">Filter</button>
-                        <a href="{{ route('admin.pengurus-lwp.index') }}" class="px-4 py-2.5 bg-surface-100 text-surface-600 text-xs font-bold rounded-xl hover:bg-surface-200 transition-all">Reset</a>
-                    </div>
-                </form>
-            </search>
+                </div>
+
+                <search class="block">
+                    <form method="GET" action="{{ route('admin.pengurus-lwp.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-5">
+                            <label for="admin-search-pengurus" class="block text-[10px] font-bold uppercase tracking-wider text-surface-400 mb-1">Pencarian</label>
+                            <input type="search" id="admin-search-pengurus" name="search" value="{{ $search }}" placeholder="Cari LWP PCNU, nama ketua/sekretaris, no. HP..." class="w-full px-4 py-2.5 rounded-xl border border-surface-200 text-sm focus:ring-2 focus:ring-nu-green-600 focus:border-nu-green-600">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="admin-filter-pcnu" class="block text-[10px] font-bold uppercase tracking-wider text-surface-400 mb-1">Filter LWP PCNU</label>
+                            <select id="admin-filter-pcnu" name="pcnu_id" class="w-full px-4 py-2.5 rounded-xl border border-surface-200 text-sm focus:ring-2 focus:ring-nu-green-600 focus:border-nu-green-600">
+                                <option value="">Semua LWP PCNU se-Jawa Timur</option>
+                                @foreach($pcnus as $pcnu)
+                                    <option value="{{ $pcnu->ID_PCNU }}" {{ (string) $pcnuId === (string) $pcnu->ID_PCNU ? 'selected' : '' }}>
+                                        LWP {{ $pcnu->NAMA_PCNU }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="md:col-span-3 flex gap-2">
+                            <button type="submit" class="flex-1 px-4 py-2.5 bg-nu-green-600 text-white text-xs font-bold rounded-xl hover:bg-nu-green-700 transition-all">Filter</button>
+                            <a href="{{ route('admin.pengurus-lwp.index') }}" class="px-4 py-2.5 bg-surface-100 text-surface-600 text-xs font-bold rounded-xl hover:bg-surface-200 transition-all">Reset</a>
+                        </div>
+                    </form>
+                </search>
+            </div>
 
             <!-- Table -->
             <div tabindex="0" role="region" aria-labelledby="admin-pengurus-caption" class="overflow-x-auto">

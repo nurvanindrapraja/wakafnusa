@@ -49,6 +49,10 @@ Route::get('/pendaftaran-aset-wakaf/download/{id}', [App\Http\Controllers\Public
 Route::get('/pendataan-pengurus-lwp', [App\Http\Controllers\PublicSite\LwpPengurusController::class, 'showForm'])->name('lwp-pengurus.form');
 Route::post('/pendataan-pengurus-lwp', [App\Http\Controllers\PublicSite\LwpPengurusController::class, 'store'])->name('lwp-pengurus.store');
 
+// ── Public Form Pelaporan Berkas Masuk BPN Belum Terproses ──────
+Route::get('/pelaporan-berkas-bpn', [App\Http\Controllers\PublicSite\LaporanBpnController::class, 'showForm'])->name('laporan-bpn.form');
+Route::post('/pelaporan-berkas-bpn', [App\Http\Controllers\PublicSite\LaporanBpnController::class, 'store'])->name('laporan-bpn.store');
+
 // ── LWP Admin Portal ──────────────────────────────────────────
 Route::prefix('lwp')->group(function() {
     Route::get('/login', [App\Http\Controllers\Lwp\AuthController::class, 'showLogin'])->name('lwp.login');
@@ -126,9 +130,17 @@ Route::prefix('lwp')->group(function() {
             // Daftar Hasil Entrian Form Pengurus LWP (Hanya Admin PBNU [91] atau Admin APP [9])
             Route::prefix('pengurus-lwp')->name('lwp.pengurus-lwp.')->group(function() {
                 Route::get('/', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'index'])->name('index');
+                Route::get('/export', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'export'])->name('export');
                 Route::get('/{id}/sk', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'viewSk'])->name('view-sk');
                 Route::get('/{id}/download-sk', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'downloadSk'])->name('download-sk');
                 Route::delete('/{id}', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'destroy'])->name('destroy');
+            });
+
+            // Daftar Laporan Berkas Masuk BPN Belum Terproses (Hanya Admin PBNU [91] atau Admin APP [9])
+            Route::prefix('laporan-bpn')->name('lwp.laporan-bpn.')->group(function() {
+                Route::get('/', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'index'])->name('index');
+                Route::get('/export', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'export'])->name('export');
+                Route::delete('/{id}', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'destroy'])->name('destroy');
             });
 
             // Import Data Wakaf Routes (Hanya Admin PBNU [91] atau Admin APP [9])
@@ -256,9 +268,17 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('dashboard/admin')->name('admi
     // Daftar Pengurus LWP PCNU
     Route::prefix('pengurus-lwp')->name('pengurus-lwp.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\LwpPengurusController::class, 'index'])->name('index');
+        Route::get('/export', [App\Http\Controllers\Admin\LwpPengurusController::class, 'export'])->name('export');
         Route::get('/{pengurusLwp}/sk', [App\Http\Controllers\Admin\LwpPengurusController::class, 'viewSk'])->name('view-sk');
         Route::get('/{pengurusLwp}/download-sk', [App\Http\Controllers\Admin\LwpPengurusController::class, 'downloadSk'])->name('download-sk');
         Route::delete('/{pengurusLwp}', [App\Http\Controllers\Admin\LwpPengurusController::class, 'destroy'])->name('destroy');
+    });
+
+    // Daftar Laporan Berkas Masuk BPN Belum Terproses
+    Route::prefix('laporan-bpn')->name('laporan-bpn.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\LaporanBpnController::class, 'index'])->name('index');
+        Route::get('/export', [App\Http\Controllers\Admin\LaporanBpnController::class, 'export'])->name('export');
+        Route::delete('/{laporanBpn}', [App\Http\Controllers\Admin\LaporanBpnController::class, 'destroy'])->name('destroy');
     });
 });
 

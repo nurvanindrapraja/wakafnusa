@@ -269,4 +269,64 @@ class LwpPengurusTest extends TestCase
         $this->assertDatabaseMissing('lwp_pengurus', ['id' => $entry->id]);
         Storage::disk('public')->assertMissing($pdfPath);
     }
+
+    public function test_non_admin_lwp_cannot_export()
+    {
+        $moderator = $this->createLwpUser(31, 'mod_export');
+        $this->actingAs($moderator, 'lwp')
+            ->get(route('lwp.pengurus-lwp.export', ['format' => 'excel']))
+            ->assertStatus(403);
+    }
+
+    public function test_lwp_admin_can_export_excel_and_pdf()
+    {
+        LwpPengurus::create([
+            'pcnu_id' => 42,
+            'kode_pcnu' => '35.78',
+            'nama_pcnu' => 'PCNU SURABAYA',
+            'nama_ketua' => 'KH. Ahmad Fauzi',
+            'nama_sekretaris' => 'M. Ridwan',
+            'hp_ketua' => '081234567890',
+            'hp_sekretaris' => '082345678901',
+            'file_sk_path' => 'sk-pengurus-lwp/sk_sby.pdf',
+            'file_sk_original_name' => 'SK_Surabaya.pdf',
+        ]);
+
+        $lwpAdmin = $this->createLwpUser(9, 'admin_export');
+        $this->actingAs($lwpAdmin, 'lwp')
+            ->get(route('lwp.pengurus-lwp.export', ['format' => 'excel']))
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->actingAs($lwpAdmin, 'lwp')
+            ->get(route('lwp.pengurus-lwp.export', ['format' => 'pdf', 'pcnu_id' => 42]))
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    public function test_main_admin_can_export_excel_and_pdf()
+    {
+        LwpPengurus::create([
+            'pcnu_id' => 42,
+            'kode_pcnu' => '35.78',
+            'nama_pcnu' => 'PCNU SURABAYA',
+            'nama_ketua' => 'KH. Ahmad Fauzi',
+            'nama_sekretaris' => 'M. Ridwan',
+            'hp_ketua' => '081234567890',
+            'hp_sekretaris' => '082345678901',
+            'file_sk_path' => 'sk-pengurus-lwp/sk_sby.pdf',
+            'file_sk_original_name' => 'SK_Surabaya.pdf',
+        ]);
+
+        $mainAdmin = User::factory()->create(['role' => 'ADMIN']);
+        $this->actingAs($mainAdmin)
+            ->get(route('admin.pengurus-lwp.export', ['format' => 'excel']))
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->actingAs($mainAdmin)
+            ->get(route('admin.pengurus-lwp.export', ['format' => 'pdf']))
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/pdf');
+    }
 }

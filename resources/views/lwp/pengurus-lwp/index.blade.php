@@ -85,50 +85,77 @@
         <!-- Horizontal Loading Progress Bar -->
         <div id="pengurusProgressBar" class="absolute top-0 left-0 right-0 h-1 bg-nu-green-500 transition-all duration-300 transform scale-x-0 origin-left z-20"></div>
 
-        <!-- Toolbar Search & Filter -->
-        <search class="block p-4 sm:px-8 sm:py-6 border-b border-slate-50">
-            <form id="pengurusFilterForm" method="GET" action="{{ route('lwp.pengurus-lwp.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                <div class="md:col-span-5">
-                    <label for="searchPengurus" class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1.5">Cari Data Pengurus</label>
-                    <div class="relative">
-                        <input type="search"
-                               id="searchPengurus"
-                               name="search"
-                               value="{{ $search }}"
-                               placeholder="Cari nama PCNU, ketua, sekretaris, atau no. HP..."
-                               class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-2xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-nu-green-500 focus:bg-white transition-all placeholder:text-slate-400">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </span>
+        <!-- Toolbar Search, Filter & Export -->
+        <div class="p-4 sm:px-8 sm:py-6 border-b border-slate-50 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-black text-slate-900 uppercase tracking-wide">Data Entrian Pengurus LWP</h3>
+                    <p class="text-[11px] font-semibold text-slate-400">Unduh seluruh data atau sesuai filter aktif dalam format Excel (.xlsx) maupun PDF.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a id="btnExportExcel"
+                       href="{{ route('lwp.pengurus-lwp.export', array_filter(['format' => 'excel', 'search' => $search, 'pcnu_id' => $pcnuId])) }}"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Download Excel
+                    </a>
+                    <a id="btnExportPdf"
+                       href="{{ route('lwp.pengurus-lwp.export', array_filter(['format' => 'pdf', 'search' => $search, 'pcnu_id' => $pcnuId])) }}"
+                       class="inline-flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-black transition-all shadow-sm">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        Download PDF
+                    </a>
+                </div>
+            </div>
+
+            <search class="block pt-1">
+                <form id="pengurusFilterForm" method="GET" action="{{ route('lwp.pengurus-lwp.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <div class="md:col-span-5">
+                        <label for="searchPengurus" class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1.5">Cari Data Pengurus</label>
+                        <div class="relative">
+                            <input type="search"
+                                   id="searchPengurus"
+                                   name="search"
+                                   value="{{ $search }}"
+                                   placeholder="Cari nama PCNU, ketua, sekretaris, atau no. HP..."
+                                   class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200/80 rounded-2xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-nu-green-500 focus:bg-white transition-all placeholder:text-slate-400">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </span>
+                        </div>
                     </div>
-                </div>
 
-                <div class="md:col-span-4">
-                    <label for="filterPcnu" class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1.5">Filter LWP PCNU</label>
-                    <select id="filterPcnu"
-                            name="pcnu_id"
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200/80 rounded-2xl text-xs font-bold text-slate-700 focus:outline-none focus:border-nu-green-500 focus:bg-white transition-all">
-                        <option value="">Semua LWP PCNU se-Jawa Timur</option>
-                        @foreach($pcnus as $pcnu)
-                            <option value="{{ $pcnu->ID_PCNU }}" {{ (string) $pcnuId === (string) $pcnu->ID_PCNU ? 'selected' : '' }}>
-                                LWP {{ $pcnu->NAMA_PCNU }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                    <div class="md:col-span-4">
+                        <label for="filterPcnu" class="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-1.5">Filter LWP PCNU</label>
+                        <select id="filterPcnu"
+                                name="pcnu_id"
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200/80 rounded-2xl text-xs font-bold text-slate-700 focus:outline-none focus:border-nu-green-500 focus:bg-white transition-all">
+                            <option value="">Semua LWP PCNU se-Jawa Timur</option>
+                            @foreach($pcnus as $pcnu)
+                                <option value="{{ $pcnu->ID_PCNU }}" {{ (string) $pcnuId === (string) $pcnu->ID_PCNU ? 'selected' : '' }}>
+                                    LWP {{ $pcnu->NAMA_PCNU }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                <div class="md:col-span-3 flex items-center gap-2">
-                    <button type="submit" class="flex-1 px-4 py-3 bg-nu-green-600 hover:bg-nu-green-700 text-white rounded-2xl text-xs font-black transition-all shadow-sm">
-                        Terapkan
-                    </button>
-                    <button type="button" id="btnResetFilter" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl text-xs font-bold transition-all">
-                        Reset
-                    </button>
-                </div>
-            </form>
-        </search>
+                    <div class="md:col-span-3 flex items-center gap-2">
+                        <button type="submit" class="flex-1 px-4 py-3 bg-nu-green-600 hover:bg-nu-green-700 text-white rounded-2xl text-xs font-black transition-all shadow-sm">
+                            Terapkan
+                        </button>
+                        <button type="button" id="btnResetFilter" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl text-xs font-bold transition-all">
+                            Reset
+                        </button>
+                    </div>
+                </form>
+            </search>
+        </div>
 
         <!-- Data Table Container -->
         <div id="pengurusTableContainer" class="transition-opacity duration-200">
@@ -215,6 +242,28 @@ document.addEventListener('DOMContentLoaded', function () {
     const container = document.getElementById('pengurusTableContainer');
     const progressBar = document.getElementById('pengurusProgressBar');
     const copyBtn = document.getElementById('copyPublicFormLink');
+    const btnExportExcel = document.getElementById('btnExportExcel');
+    const btnExportPdf = document.getElementById('btnExportPdf');
+
+    function syncExportLinks() {
+        const baseExportUrl = `{{ route('lwp.pengurus-lwp.export') }}`;
+        const q = searchInput.value.trim();
+        const pcnu = pcnuSelect.value;
+
+        const excelParams = new URLSearchParams({ format: 'excel' });
+        const pdfParams = new URLSearchParams({ format: 'pdf' });
+        if (q) {
+            excelParams.set('search', q);
+            pdfParams.set('search', q);
+        }
+        if (pcnu) {
+            excelParams.set('pcnu_id', pcnu);
+            pdfParams.set('pcnu_id', pcnu);
+        }
+
+        if (btnExportExcel) btnExportExcel.setAttribute('href', `${baseExportUrl}?${excelParams.toString()}`);
+        if (btnExportPdf) btnExportPdf.setAttribute('href', `${baseExportUrl}?${pdfParams.toString()}`);
+    }
 
     // PDF Preview Modal elements
     const pdfDialog = document.getElementById('pdfPreviewDialog');
@@ -397,10 +446,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     filterForm.addEventListener('submit', function (e) {
         e.preventDefault();
+        syncExportLinks();
         loadPengurusData(buildFilterUrl(1));
     });
 
     searchInput.addEventListener('input', function () {
+        syncExportLinks();
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
             loadPengurusData(buildFilterUrl(1));
@@ -408,12 +459,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     pcnuSelect.addEventListener('change', function () {
+        syncExportLinks();
         loadPengurusData(buildFilterUrl(1));
     });
 
     btnReset.addEventListener('click', function () {
         searchInput.value = '';
         pcnuSelect.value = '';
+        syncExportLinks();
         loadPengurusData(`{{ route('lwp.pengurus-lwp.index') }}`);
     });
 

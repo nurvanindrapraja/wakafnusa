@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Lwp;
 use App\Http\Controllers\Controller;
 use App\Models\LwpPengurus;
 use App\Models\Pcnu;
+use App\Services\LwpPengurusExportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -76,6 +77,16 @@ class PengurusLwpController extends Controller
         ];
 
         return view('lwp.pengurus-lwp.index', compact('items', 'pcnus', 'search', 'pcnuId', 'stats'));
+    }
+
+    /**
+     * Export LWP pengurus entries to Excel (.xlsx) or PDF (.pdf).
+     */
+    public function export(Request $request, LwpPengurusExportService $exportService)
+    {
+        $this->checkPermission();
+
+        return $exportService->export($request);
     }
 
     /**
