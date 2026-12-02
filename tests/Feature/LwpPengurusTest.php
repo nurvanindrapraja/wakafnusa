@@ -198,7 +198,9 @@ class LwpPengurusTest extends TestCase
             ->assertStatus(200)
             ->assertSee('LWP PCNU BOJONEGORO')
             ->assertSee('H. Abdul Karim')
-            ->assertSee('Syaiful Huda');
+            ->assertSee('Syaiful Huda')
+            ->assertSee('pdfPreviewDialog')
+            ->assertSee('data-preview-pdf');
 
         // AJAX search filter
         $this->actingAs($admin, 'lwp')
@@ -210,7 +212,8 @@ class LwpPengurusTest extends TestCase
         $this->actingAs($admin, 'lwp')
             ->get(route('lwp.pengurus-lwp.view-sk', $entry->id))
             ->assertStatus(200)
-            ->assertHeader('Content-Type', 'application/pdf');
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
 
         // Download SK
         $this->actingAs($admin, 'lwp')

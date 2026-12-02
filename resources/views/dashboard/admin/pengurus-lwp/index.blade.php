@@ -100,9 +100,15 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <a href="{{ route('admin.pengurus-lwp.view-sk', $item) }}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-bold transition-colors">
+                                        <button type="button"
+                                           data-preview-pdf
+                                           data-pdf-url="{{ route('admin.pengurus-lwp.view-sk', $item) }}"
+                                           data-download-url="{{ route('admin.pengurus-lwp.download-sk', $item) }}"
+                                           data-pdf-title="SK Kepengurusan - {{ $item->nama_lwp_pcnu }}"
+                                           data-pdf-filename="{{ $item->file_sk_original_name ?: ('SK_' . $item->nama_lwp_pcnu . '.pdf') }}"
+                                           class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 text-xs font-bold transition-colors cursor-pointer">
                                             Lihat PDF
-                                        </a>
+                                        </button>
                                         <a href="{{ route('admin.pengurus-lwp.download-sk', $item) }}" class="px-3 py-1.5 rounded-lg bg-surface-100 text-surface-700 hover:bg-surface-200 text-xs font-bold transition-colors">
                                             Unduh
                                         </a>
@@ -141,4 +147,109 @@
             @endif
         </div>
     </div>
+
+    <!-- Native Modal Dialog for PDF Preview -->
+    <dialog id="adminPdfPreviewDialog" closedby="any" aria-labelledby="adminPdfPreviewTitle" class="pdf-preview-dialog m-auto w-[95vw] max-w-5xl h-[88vh] max-h-[900px] p-0 rounded-3xl bg-white shadow-2xl border border-surface-200 overflow-hidden">
+        <div class="flex flex-col w-full h-full">
+            <div class="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-surface-100 bg-white shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 font-black text-xs">
+                        PDF
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="adminPdfPreviewTitle" class="text-sm sm:text-base font-bold text-surface-900 truncate">Pratinjau Dokumen SK</h1>
+                        <p id="adminPdfPreviewFilename" class="text-xs text-surface-400 truncate"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="adminPdfOpenNewTabLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-100 hover:bg-surface-200 text-surface-700 text-xs font-bold transition-colors">
+                        Tab Baru
+                    </a>
+                    <a id="adminPdfDownloadLink" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-nu-green-600 hover:bg-nu-green-700 text-white text-xs font-bold transition-colors">
+                        Unduh
+                    </a>
+                    <form method="dialog" class="inline-flex">
+                        <button type="submit" autofocus aria-label="Tutup pratinjau PDF" class="p-2 rounded-xl bg-surface-100 hover:bg-red-50 text-surface-500 hover:text-red-600 transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="relative flex-1 bg-surface-100 overflow-hidden">
+                <div id="adminPdfPreviewLoading" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface-50">
+                    <svg class="w-8 h-8 animate-spin text-nu-green-600" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span class="text-xs font-semibold text-surface-500">Memuat dokumen PDF...</span>
+                </div>
+                <iframe id="adminPdfPreviewFrame" title="Pratinjau Dokumen SK Kepengurusan LWP PCNU" class="w-full h-full border-0 bg-surface-100" src="about:blank"></iframe>
+            </div>
+        </div>
+    </dialog>
+
+    <style>
+        .pdf-preview-dialog:modal {
+            overscroll-behavior: contain;
+        }
+        .pdf-preview-dialog[open] {
+            display: flex;
+        }
+        .pdf-preview-dialog::backdrop {
+            background-color: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const dialog = document.getElementById('adminPdfPreviewDialog');
+            const frame = document.getElementById('adminPdfPreviewFrame');
+            const loading = document.getElementById('adminPdfPreviewLoading');
+            const titleEl = document.getElementById('adminPdfPreviewTitle');
+            const filenameEl = document.getElementById('adminPdfPreviewFilename');
+            const openTabEl = document.getElementById('adminPdfOpenNewTabLink');
+            const downloadEl = document.getElementById('adminPdfDownloadLink');
+
+            document.querySelectorAll('button[data-preview-pdf]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const pdfUrl = this.getAttribute('data-pdf-url');
+                    const downloadUrl = this.getAttribute('data-download-url');
+                    titleEl.textContent = this.getAttribute('data-pdf-title') || 'Pratinjau Dokumen SK';
+                    filenameEl.textContent = this.getAttribute('data-pdf-filename') || '';
+                    openTabEl.setAttribute('href', pdfUrl);
+                    downloadEl.setAttribute('href', downloadUrl || pdfUrl);
+                    loading.classList.remove('hidden');
+                    frame.src = pdfUrl;
+                    dialog.showModal();
+                });
+            });
+
+            frame.addEventListener('load', function () {
+                if (frame.src && frame.src !== 'about:blank') {
+                    loading.classList.add('hidden');
+                }
+            });
+
+            dialog.addEventListener('close', function () {
+                dialog.returnValue = '';
+                frame.src = 'about:blank';
+                loading.classList.remove('hidden');
+            });
+
+            if (!('closedBy' in HTMLDialogElement.prototype)) {
+                const isOutside = (e, d) => {
+                    const r = d.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let pressedOutside = false;
+                dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dialog); });
+                dialog.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e, dialog)) dialog.close(); });
+            }
+        });
+    </script>
 </x-dashboard-layout>

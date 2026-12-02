@@ -97,6 +97,7 @@ class PengurusLwpController extends Controller
         return response()->file($fullPath, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . $displayName . '"',
+            'X-Frame-Options' => 'SAMEORIGIN',
         ]);
     }
 

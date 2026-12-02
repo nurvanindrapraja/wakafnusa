@@ -154,7 +154,7 @@
                                 </div>
                                 <div class="text-center">
                                     <div class="text-[9px] text-surface-400 font-black uppercase tracking-widest mb-2">Nomor Sertifikat</div>
-                                    <p class="text-xl md:text-2xl font-black text-nu-gold-600 leading-tight break-all">{{ $item->NO_SERT ?: '-' }}</p>
+                                    <p class="text-xl md:text-2xl font-black text-nu-gold-600 leading-tight break-all">{{ $item->masked_no_sert }}</p>
                                     <div class="text-[10px] text-surface-500 font-bold mt-2">Tanggal: {{ $item->TGL_SERT ? $item->TGL_SERT->format('d M Y') : '-' }}</div>
                                 </div>
                             </div>
