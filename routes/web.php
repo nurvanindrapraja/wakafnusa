@@ -136,10 +136,14 @@ Route::prefix('lwp')->group(function() {
                 Route::delete('/{id}', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'destroy'])->name('destroy');
             });
 
-            // Daftar Laporan Berkas Masuk BPN Belum Terproses (Hanya Admin PBNU [91] atau Admin APP [9])
+            // Daftar Laporan Berkas Masuk BPN Belum Terproses (Admin [9, 91] lihat/export/hapus; PC [3] & MWC [2] input form)
             Route::prefix('laporan-bpn')->name('lwp.laporan-bpn.')->group(function() {
                 Route::get('/', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'index'])->name('index');
+                Route::get('/input', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'create'])->name('create');
+                Route::post('/input', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'store'])->name('store');
                 Route::get('/export', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'export'])->name('export');
+                Route::get('/{id}/bukti', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'viewBukti'])->name('view-bukti');
+                Route::get('/{id}/download-bukti', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'downloadBukti'])->name('download-bukti');
                 Route::delete('/{id}', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'destroy'])->name('destroy');
             });
 
@@ -278,6 +282,8 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('dashboard/admin')->name('admi
     Route::prefix('laporan-bpn')->name('laporan-bpn.')->group(function () {
         Route::get('/', [App\Http\Controllers\Admin\LaporanBpnController::class, 'index'])->name('index');
         Route::get('/export', [App\Http\Controllers\Admin\LaporanBpnController::class, 'export'])->name('export');
+        Route::get('/{laporanBpn}/bukti', [App\Http\Controllers\Admin\LaporanBpnController::class, 'viewBukti'])->name('view-bukti');
+        Route::get('/{laporanBpn}/download-bukti', [App\Http\Controllers\Admin\LaporanBpnController::class, 'downloadBukti'])->name('download-bukti');
         Route::delete('/{laporanBpn}', [App\Http\Controllers\Admin\LaporanBpnController::class, 'destroy'])->name('destroy');
     });
 });

@@ -7,6 +7,7 @@ use App\Models\LaporanBpn;
 use App\Models\Location;
 use App\Models\Usage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LaporanBpnController extends Controller
@@ -70,6 +71,7 @@ class LaporanBpnController extends Controller
             'luas' => ['required', 'numeric', 'min:0.01', 'max:999999999'],
             'penggunaan' => ['required', 'string', 'max:150'],
             'penggunaan_lainnya' => ['required_if:penggunaan,LAINNYA', 'nullable', 'string', 'max:150'],
+            'file_bukti' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ], [
             'required' => 'Kolom :attribute wajib diisi.',
             'no_berkas.required_without' => 'No. Berkas wajib diisi (atau isi Tanggal Terima Kantah apabila No. Berkas belum ada).',
@@ -79,6 +81,9 @@ class LaporanBpnController extends Controller
             'min' => 'Kolom :attribute harus lebih besar dari 0.',
             'max' => 'Kolom :attribute melebihi batas maksimal.',
             'penggunaan_lainnya.required_if' => 'Sebutkan jenis penggunaan lainnya.',
+            'file_bukti.file' => 'Upload bukti pendaftaran harus berupa file yang valid.',
+            'file_bukti.mimes' => 'Bukti pendaftaran harus berupa gambar (JPG, PNG, WEBP) atau file PDF.',
+            'file_bukti.max' => 'Ukuran file bukti pendaftaran maksimal 10 MB.',
         ], [
             'no_berkas' => 'No. Berkas',
             'tgl_terima_kantah' => 'Tanggal Terima Kantah',
@@ -90,6 +95,7 @@ class LaporanBpnController extends Controller
             'luas' => 'Luas Tanah (m²)',
             'penggunaan' => 'Penggunaan',
             'penggunaan_lainnya' => 'Penggunaan Lainnya',
+            'file_bukti' => 'Bukti Pendaftaran Berkas ke BPN',
         ]);
 
         // Resolve authoritative location names from wk_lokasi
@@ -121,6 +127,20 @@ class LaporanBpnController extends Controller
             ? trim((string) $validated['penggunaan_lainnya'])
             : trim((string) $validated['penggunaan']);
 
+        $fileBuktiPath = null;
+        $fileBuktiOriginalName = null;
+        $fileBuktiMime = null;
+
+        if ($request->hasFile('file_bukti')) {
+            $file = $request->file('file_bukti');
+            $fileBuktiOriginalName = $file->getClientOriginalName();
+            $fileBuktiMime = $file->getMimeType();
+            $ext = strtolower($file->getClientOriginalExtension() ?: ($file->guessExtension() ?: 'bin'));
+            $slugPemohon = Str::slug(Str::limit($validated['nama_pemohon'], 40, ''), '_');
+            $storedFilename = 'bukti_bpn_' . ($slugPemohon ?: 'berkas') . '_' . date('YmdHis') . '_' . Str::lower(Str::random(6)) . '.' . $ext;
+            $fileBuktiPath = $file->storeAs('bukti-berkas-bpn', $storedFilename, 'public');
+        }
+
         $laporan = LaporanBpn::create([
             'no_berkas' => filled($validated['no_berkas'] ?? null) ? trim($validated['no_berkas']) : null,
             'tgl_terima_kantah' => $validated['tgl_terima_kantah'] ?? null,
@@ -135,6 +155,9 @@ class LaporanBpnController extends Controller
             'kelurahan' => $locMap->get($validated['kelurahan_id']),
             'luas' => $validated['luas'],
             'penggunaan' => $penggunaanFinal,
+            'file_bukti_path' => $fileBuktiPath,
+            'file_bukti_original_name' => $fileBuktiOriginalName,
+            'file_bukti_mime' => $fileBuktiMime,
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -148,6 +171,7 @@ class LaporanBpnController extends Controller
                     'letak_tanah' => $laporan->letak_tanah,
                     'luas_formatted' => number_format((float) $laporan->luas, 2, ',', '.') . ' m²',
                     'penggunaan' => $laporan->penggunaan,
+                    'file_bukti_original_name' => $laporan->file_bukti_original_name,
                     'created_at' => $laporan->created_at?->format('d M Y H:i') . ' WIB',
                 ],
             ], 201);

@@ -94,17 +94,17 @@ class LaporanBpnExportService
 
         // Title Kop
         $sheet->setCellValue('A1', 'LEMBAGA WAKAF DAN PERTANAHAN NAHDLATUL ULAMA');
-        $sheet->mergeCells('A1:K1');
+        $sheet->mergeCells('A1:L1');
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14)->setColor(new Color('006400'));
         $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         $sheet->setCellValue('A2', 'LAPORAN BERKAS WAKAF MASUK BPN BELUM TERPROSES SERTIPIKAT');
-        $sheet->mergeCells('A2:K2');
+        $sheet->mergeCells('A2:L2');
         $sheet->getStyle('A2')->getFont()->setBold(true)->setSize(11)->setColor(new Color('B8860B'));
         $sheet->getStyle('A2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         $sheet->setCellValue('A3', 'Diunduh dari Sistem Informasi Wakaf Nahdlatul Ulama (SIWAKNU)');
-        $sheet->mergeCells('A3:K3');
+        $sheet->mergeCells('A3:L3');
         $sheet->getStyle('A3')->getFont()->setItalic(true)->setSize(9.5)->setColor(new Color('475569'));
         $sheet->getStyle('A3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
@@ -113,14 +113,14 @@ class LaporanBpnExportService
         $sheet->setCellValue('A' . $currentRow, 'TANGGAL UNDUH');
         $sheet->mergeCells("A{$currentRow}:B{$currentRow}");
         $sheet->setCellValue('C' . $currentRow, ': ' . date('d F Y H:i') . ' WIB');
-        $sheet->mergeCells("C{$currentRow}:K{$currentRow}");
+        $sheet->mergeCells("C{$currentRow}:L{$currentRow}");
         $sheet->getStyle('A' . $currentRow)->getFont()->setBold(true);
         $currentRow++;
 
         $sheet->setCellValue('A' . $currentRow, 'TOTAL DATA');
         $sheet->mergeCells("A{$currentRow}:B{$currentRow}");
         $sheet->setCellValue('C' . $currentRow, ': ' . number_format($items->count(), 0, ',', '.') . ' Berkas');
-        $sheet->mergeCells("C{$currentRow}:K{$currentRow}");
+        $sheet->mergeCells("C{$currentRow}:L{$currentRow}");
         $sheet->getStyle('A' . $currentRow)->getFont()->setBold(true);
 
         if ($filterInfo) {
@@ -128,7 +128,7 @@ class LaporanBpnExportService
             $sheet->setCellValue('A' . $currentRow, 'FILTER AKTIF');
             $sheet->mergeCells("A{$currentRow}:B{$currentRow}");
             $sheet->setCellValue('C' . $currentRow, ': ' . $filterInfo);
-            $sheet->mergeCells("C{$currentRow}:K{$currentRow}");
+            $sheet->mergeCells("C{$currentRow}:L{$currentRow}");
             $sheet->getStyle('A' . $currentRow)->getFont()->setBold(true);
         }
 
@@ -146,14 +146,15 @@ class LaporanBpnExportService
             'H' => 'PROVINSI',
             'I' => 'LUAS (M²)',
             'J' => 'PENGGUNAAN',
-            'K' => 'WAKTU LAPOR',
+            'K' => 'BUKTI PENDAFTARAN',
+            'L' => 'WAKTU LAPOR',
         ];
 
         foreach ($headers as $col => $label) {
             $sheet->setCellValue($col . $headerRow, $label);
         }
 
-        $sheet->getStyle("A{$headerRow}:K{$headerRow}")->applyFromArray([
+        $sheet->getStyle("A{$headerRow}:L{$headerRow}")->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -184,16 +185,17 @@ class LaporanBpnExportService
             $sheet->setCellValue('H' . $currentRow, $item->provinsi);
             $sheet->setCellValue('I' . $currentRow, (float) $item->luas);
             $sheet->setCellValue('J' . $currentRow, $item->penggunaan);
-            $sheet->setCellValue('K' . $currentRow, $item->created_at ? $item->created_at->format('d/m/Y H:i') . ' WIB' : '-');
+            $sheet->setCellValue('K' . $currentRow, $item->has_bukti ? ($item->file_bukti_original_name ?: 'Ada') : '-');
+            $sheet->setCellValue('L' . $currentRow, $item->created_at ? $item->created_at->format('d/m/Y H:i') . ' WIB' : '-');
 
             $sheet->getStyle('A' . $currentRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('B' . $currentRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('C' . $currentRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('I' . $currentRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-            $sheet->getStyle('K' . $currentRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('L' . $currentRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
             if ($index % 2 === 1) {
-                $sheet->getStyle("A{$currentRow}:K{$currentRow}")
+                $sheet->getStyle("A{$currentRow}:L{$currentRow}")
                     ->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()
@@ -214,14 +216,15 @@ class LaporanBpnExportService
             $sheet->setCellValue('I' . $totalRow, "=SUM(I{$dataStartRow}:I{$dataEndRow})");
             $sheet->setCellValue('J' . $totalRow, '-');
             $sheet->setCellValue('K' . $totalRow, '-');
+            $sheet->setCellValue('L' . $totalRow, '-');
         } else {
             $sheet->setCellValue('A' . $totalRow, 'Belum ada data laporan berkas BPN yang sesuai dengan kriteria filter.');
-            $sheet->mergeCells("A{$totalRow}:K{$totalRow}");
+            $sheet->mergeCells("A{$totalRow}:L{$totalRow}");
             $sheet->getStyle('A' . $totalRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('A' . $totalRow)->getFont()->setItalic(true);
         }
 
-        $sheet->getStyle("A{$totalRow}:K{$totalRow}")->applyFromArray([
+        $sheet->getStyle("A{$totalRow}:L{$totalRow}")->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => '006400'],
@@ -236,11 +239,11 @@ class LaporanBpnExportService
             $sheet->getStyle("A{$totalRow}:H{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
             $sheet->getStyle("I{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
             $sheet->getStyle("I{$totalRow}")->getNumberFormat()->setFormatCode('#,##0.00');
-            $sheet->getStyle("J{$totalRow}:K{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("J{$totalRow}:L{$totalRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
         $sheet->getRowDimension($totalRow)->setRowHeight(22);
 
-        $sheet->getStyle("A{$headerRow}:K{$totalRow}")->applyFromArray([
+        $sheet->getStyle("A{$headerRow}:L{$totalRow}")->applyFromArray([
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => Border::BORDER_THIN,
@@ -252,7 +255,7 @@ class LaporanBpnExportService
             ],
         ]);
 
-        foreach (range('A', 'K') as $col) {
+        foreach (range('A', 'L') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 

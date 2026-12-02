@@ -76,9 +76,13 @@
                             <span class="text-xs font-bold uppercase tracking-wider text-surface-400">Luas Tanah</span>
                             <span id="sum-luas" class="font-bold text-surface-900"></span>
                         </div>
-                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 pb-3 border-b border-surface-200/70">
                             <span class="text-xs font-bold uppercase tracking-wider text-surface-400">Penggunaan</span>
                             <span id="sum-penggunaan" class="font-bold text-surface-900"></span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-surface-400">Bukti Pendaftaran</span>
+                            <span id="sum-bukti" class="font-semibold text-surface-700 break-all"></span>
                         </div>
                     </div>
 
@@ -96,6 +100,7 @@
                 <form id="laporanBpnForm"
                       method="POST"
                       action="{{ route('laporan-bpn.store') }}"
+                      enctype="multipart/form-data"
                       aria-labelledby="form-heading"
                       novalidate
                       class="p-6 sm:p-8 md:p-12 space-y-7">
@@ -344,6 +349,64 @@
                         </div>
                     </fieldset>
 
+                    <!-- Section 4: Upload Bukti Pendaftaran Berkas ke BPN (Opsional) -->
+                    <fieldset class="space-y-4">
+                        <legend class="text-base font-black text-surface-900 flex items-center gap-2.5 pb-3 border-b border-surface-100 w-full">
+                            <span class="w-7 h-7 rounded-lg bg-nu-green-50 text-nu-green-700 flex items-center justify-center text-xs font-black">4</span>
+                            Bukti Pendaftaran Berkas ke BPN
+                            <span class="ml-auto px-2.5 py-0.5 rounded-full bg-surface-100 text-surface-500 text-[10px] font-bold uppercase tracking-wider">Opsional</span>
+                        </legend>
+
+                        <div class="space-y-2">
+                            <label for="file_bukti" class="block text-xs font-extrabold text-surface-700 uppercase tracking-wider">
+                                Upload Bukti Pendaftaran (Gambar / File PDF)
+                            </label>
+
+                            <div id="dropzoneBukti" class="relative rounded-2xl border-2 border-dashed border-surface-300 bg-surface-50/70 hover:border-nu-green-500 hover:bg-nu-green-50/30 transition-all p-6 text-center">
+                                <input type="file"
+                                       id="file_bukti"
+                                       name="file_bukti"
+                                       accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                                       aria-describedby="hint-file_bukti error-file_bukti"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+
+                                <div id="dropzoneBuktiPlaceholder" class="space-y-2 pointer-events-none">
+                                    <div class="w-12 h-12 rounded-2xl bg-nu-green-50 text-nu-green-700 flex items-center justify-center mx-auto">
+                                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <div class="text-sm font-bold text-surface-800">
+                                        Klik untuk memilih foto/scan bukti atau seret ke sini
+                                    </div>
+                                    <p id="hint-file_bukti" class="text-xs text-surface-500">
+                                        Opsional. Menerima format <strong class="text-surface-700">JPG, PNG, WEBP, atau PDF</strong> dengan ukuran maksimal <strong class="text-surface-700">10 MB</strong>.
+                                    </p>
+                                </div>
+
+                                <div id="buktiPreviewBox" class="hidden relative z-20 flex items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-nu-green-200 shadow-sm text-left">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <img id="buktiPreviewThumb" src="" alt="Pratinjau bukti" class="hidden w-12 h-12 rounded-xl object-cover border border-surface-200 shrink-0">
+                                        <div id="buktiPreviewBadge" class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 font-black text-[10px]">
+                                            PDF
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p id="buktiPreviewName" class="text-sm font-bold text-surface-900 truncate"></p>
+                                            <p id="buktiPreviewSize" class="text-xs text-surface-500"></p>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="btnRemoveBukti" class="px-3 py-1.5 rounded-lg text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors shrink-0">
+                                        Hapus
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p id="error-file_bukti" class="text-xs font-bold text-red-600 {{ $errors->has('file_bukti') ? '' : 'hidden' }}" role="alert">
+                                {{ $errors->first('file_bukti') }}
+                            </p>
+                        </div>
+                    </fieldset>
+
                     <!-- Submit Button with Spinner & Progress Bar -->
                     <div class="pt-4 border-t border-surface-100">
                         <button type="submit"
@@ -405,6 +468,20 @@
             const penggunaanLainnyaWrap = document.getElementById('penggunaanLainnyaWrap');
             const penggunaanLainnyaInput = document.getElementById('penggunaan_lainnya');
 
+            const fileBuktiInput = document.getElementById('file_bukti');
+            const dropzoneBukti = document.getElementById('dropzoneBukti');
+            const dropzoneBuktiPlaceholder = document.getElementById('dropzoneBuktiPlaceholder');
+            const buktiPreviewBox = document.getElementById('buktiPreviewBox');
+            const buktiPreviewThumb = document.getElementById('buktiPreviewThumb');
+            const buktiPreviewBadge = document.getElementById('buktiPreviewBadge');
+            const buktiPreviewName = document.getElementById('buktiPreviewName');
+            const buktiPreviewSize = document.getElementById('buktiPreviewSize');
+            const btnRemoveBukti = document.getElementById('btnRemoveBukti');
+            const MAX_FILE_BYTES = 10 * 1024 * 1024;
+            const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png', '.webp'];
+            const ALLOWED_MIMES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+            let thumbObjectUrl = null;
+
             const locationLevels = [
                 { el: provSelect, placeholder: '-- Pilih Provinsi --', nextLength: 5 },
                 { el: kabSelect, placeholder: '-- Pilih Kota / Kabupaten --', nextLength: 8 },
@@ -415,8 +492,87 @@
             const fieldIds = [
                 'no_berkas', 'tgl_terima_kantah', 'nama_pemohon',
                 'provinsi_id', 'kabupaten_id', 'kecamatan_id', 'kelurahan_id',
-                'luas', 'penggunaan', 'penggunaan_lainnya'
+                'luas', 'penggunaan', 'penggunaan_lainnya', 'file_bukti'
             ];
+
+            function formatBytes(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+            }
+
+            function updateBuktiPreview() {
+                if (thumbObjectUrl) {
+                    URL.revokeObjectURL(thumbObjectUrl);
+                    thumbObjectUrl = null;
+                }
+                if (fileBuktiInput.files && fileBuktiInput.files.length > 0) {
+                    const file = fileBuktiInput.files[0];
+                    buktiPreviewName.textContent = file.name;
+                    buktiPreviewSize.textContent = formatBytes(file.size);
+                    if (file.type && file.type.startsWith('image/')) {
+                        thumbObjectUrl = URL.createObjectURL(file);
+                        buktiPreviewThumb.src = thumbObjectUrl;
+                        buktiPreviewThumb.classList.remove('hidden');
+                        buktiPreviewBadge.classList.add('hidden');
+                    } else {
+                        buktiPreviewThumb.src = '';
+                        buktiPreviewThumb.classList.add('hidden');
+                        buktiPreviewBadge.classList.remove('hidden');
+                        buktiPreviewBadge.textContent = file.name.toLowerCase().endsWith('.pdf') ? 'PDF' : 'FILE';
+                    }
+                    dropzoneBuktiPlaceholder.classList.add('hidden');
+                    buktiPreviewBox.classList.remove('hidden');
+                } else {
+                    buktiPreviewThumb.src = '';
+                    buktiPreviewThumb.classList.add('hidden');
+                    buktiPreviewBox.classList.add('hidden');
+                    dropzoneBuktiPlaceholder.classList.remove('hidden');
+                }
+            }
+
+            fileBuktiInput.addEventListener('change', function () {
+                clearFieldError('file_bukti');
+                updateBuktiPreview();
+                validateBuktiFile();
+            });
+
+            btnRemoveBukti.addEventListener('click', function () {
+                fileBuktiInput.value = '';
+                updateBuktiPreview();
+                clearFieldError('file_bukti');
+            });
+
+            ['dragenter', 'dragover'].forEach(function (evtName) {
+                dropzoneBukti.addEventListener(evtName, function () {
+                    dropzoneBukti.classList.add('border-nu-green-600', 'bg-nu-green-50/50');
+                });
+            });
+            ['dragleave', 'drop'].forEach(function (evtName) {
+                dropzoneBukti.addEventListener(evtName, function () {
+                    dropzoneBukti.classList.remove('border-nu-green-600', 'bg-nu-green-50/50');
+                });
+            });
+
+            function validateBuktiFile() {
+                if (!fileBuktiInput.files || fileBuktiInput.files.length === 0) {
+                    return true; // optional
+                }
+                const file = fileBuktiInput.files[0];
+                const lowerName = file.name.toLowerCase();
+                const validExt = ALLOWED_EXTENSIONS.some(ext => lowerName.endsWith(ext));
+                const validMime = ALLOWED_MIMES.includes(file.type);
+                if (!validExt && !validMime) {
+                    setFieldError('file_bukti', 'Bukti pendaftaran harus berupa gambar (JPG, PNG, WEBP) atau file PDF.');
+                    return false;
+                }
+                if (file.size > MAX_FILE_BYTES) {
+                    setFieldError('file_bukti', 'Ukuran file bukti pendaftaran maksimal 10 MB.');
+                    return false;
+                }
+                clearFieldError('file_bukti');
+                return true;
+            }
 
             function resetSelect(selectEl, placeholder, disable) {
                 selectEl.innerHTML = `<option value="">${placeholder}</option>`;
@@ -484,8 +640,13 @@
                 const errEl = document.getElementById('error-' + fieldId);
                 if (input) {
                     input.setAttribute('aria-invalid', 'true');
-                    input.classList.add('border-red-500', 'ring-1', 'ring-red-500');
-                    input.classList.remove('border-surface-300');
+                    if (fieldId === 'file_bukti') {
+                        dropzoneBukti.classList.add('border-red-500', 'bg-red-50/40');
+                        dropzoneBukti.classList.remove('border-surface-300');
+                    } else {
+                        input.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+                        input.classList.remove('border-surface-300');
+                    }
                 }
                 if (errEl) {
                     errEl.textContent = message;
@@ -498,8 +659,13 @@
                 const errEl = document.getElementById('error-' + fieldId);
                 if (input) {
                     input.removeAttribute('aria-invalid');
-                    input.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
-                    input.classList.add('border-surface-300');
+                    if (fieldId === 'file_bukti') {
+                        dropzoneBukti.classList.remove('border-red-500', 'bg-red-50/40');
+                        dropzoneBukti.classList.add('border-surface-300');
+                    } else {
+                        input.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+                        input.classList.add('border-surface-300');
+                    }
                 }
                 if (errEl) {
                     errEl.textContent = '';
@@ -567,6 +733,10 @@
                 } else if (penggunaanSelect.value === 'LAINNYA' && !penggunaanLainnyaInput.value.trim()) {
                     setFieldError('penggunaan_lainnya', 'Sebutkan jenis penggunaan tanah wakaf.');
                     firstInvalid = firstInvalid || penggunaanLainnyaInput;
+                }
+
+                if (!validateBuktiFile()) {
+                    firstInvalid = firstInvalid || fileBuktiInput;
                 }
 
                 return firstInvalid;
@@ -656,8 +826,10 @@
                         document.getElementById('sum-lokasi').textContent = d.letak_tanah || '-';
                         document.getElementById('sum-luas').textContent = d.luas_formatted || '-';
                         document.getElementById('sum-penggunaan').textContent = d.penggunaan || '-';
+                        document.getElementById('sum-bukti').textContent = d.file_bukti_original_name || 'Tidak diunggah';
 
                         form.reset();
+                        updateBuktiPreview();
                         penggunaanLainnyaWrap.classList.add('hidden');
                         penggunaanLainnyaInput.required = false;
                         // Keep Jawa Timur selected & reset Kec/Kel

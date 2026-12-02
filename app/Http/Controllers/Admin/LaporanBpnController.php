@@ -7,6 +7,8 @@ use App\Models\LaporanBpn;
 use App\Models\Location;
 use App\Services\LaporanBpnExportService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class LaporanBpnController extends Controller
 {
@@ -82,10 +84,50 @@ class LaporanBpnController extends Controller
     }
 
     /**
+     * Preview uploaded bukti pendaftaran file (image or PDF) inline.
+     */
+    public function viewBukti(LaporanBpn $laporanBpn)
+    {
+        if (!$laporanBpn->file_bukti_path || !Storage::disk('public')->exists($laporanBpn->file_bukti_path)) {
+            abort(404, 'File bukti pendaftaran tidak ditemukan.');
+        }
+
+        $fullPath = Storage::disk('public')->path($laporanBpn->file_bukti_path);
+        $mime = $laporanBpn->file_bukti_mime ?: (mime_content_type($fullPath) ?: 'application/octet-stream');
+        $ext = pathinfo($laporanBpn->file_bukti_path, PATHINFO_EXTENSION) ?: 'bin';
+        $displayName = 'Bukti_BPN_' . Str::slug($laporanBpn->nama_pemohon, '_') . '.' . $ext;
+
+        return response()->file($fullPath, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $displayName . '"',
+            'X-Frame-Options' => 'SAMEORIGIN',
+        ]);
+    }
+
+    /**
+     * Download uploaded bukti pendaftaran file.
+     */
+    public function downloadBukti(LaporanBpn $laporanBpn)
+    {
+        if (!$laporanBpn->file_bukti_path || !Storage::disk('public')->exists($laporanBpn->file_bukti_path)) {
+            abort(404, 'File bukti pendaftaran tidak ditemukan.');
+        }
+
+        $ext = pathinfo($laporanBpn->file_bukti_path, PATHINFO_EXTENSION) ?: 'bin';
+        $downloadName = 'Bukti_BPN_' . Str::slug($laporanBpn->nama_pemohon, '_') . '_' . $laporanBpn->id . '.' . $ext;
+
+        return Storage::disk('public')->download($laporanBpn->file_bukti_path, $downloadName);
+    }
+
+    /**
      * Delete a BPN report entry.
      */
     public function destroy(LaporanBpn $laporanBpn)
     {
+        if ($laporanBpn->file_bukti_path && Storage::disk('public')->exists($laporanBpn->file_bukti_path)) {
+            Storage::disk('public')->delete($laporanBpn->file_bukti_path);
+        }
+
         $label = $laporanBpn->nama_pemohon;
         $laporanBpn->delete();
 

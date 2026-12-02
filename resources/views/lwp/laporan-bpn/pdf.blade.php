@@ -169,17 +169,18 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th class="text-center" style="width: 3.5%;">No</th>
-                <th class="text-center" style="width: 11%;">No. Berkas</th>
-                <th class="text-center" style="width: 8.5%;">Tgl Kantah</th>
-                <th style="width: 13%;">Nama Pemohon</th>
-                <th style="width: 11%;">Desa / Kel.</th>
-                <th style="width: 11%;">Kecamatan</th>
-                <th style="width: 11%;">Kab / Kota</th>
-                <th style="width: 9%;">Provinsi</th>
-                <th class="text-right" style="width: 7.5%;">Luas (m²)</th>
+                <th class="text-center" style="width: 3%;">No</th>
+                <th class="text-center" style="width: 10%;">No. Berkas</th>
+                <th class="text-center" style="width: 8%;">Tgl Kantah</th>
+                <th style="width: 12%;">Nama Pemohon</th>
+                <th style="width: 10%;">Desa / Kel.</th>
+                <th style="width: 10%;">Kecamatan</th>
+                <th style="width: 10%;">Kab / Kota</th>
+                <th style="width: 8%;">Provinsi</th>
+                <th class="text-right" style="width: 7%;">Luas (m²)</th>
                 <th style="width: 8%;">Penggunaan</th>
-                <th class="text-center" style="width: 6.5%;">Waktu</th>
+                <th class="text-center" style="width: 8%;">Bukti</th>
+                <th class="text-center" style="width: 6%;">Waktu</th>
             </tr>
         </thead>
         <tbody>
@@ -195,11 +196,12 @@
                     <td>{{ $item->provinsi }}</td>
                     <td class="text-right fw-bold">{{ number_format((float) $item->luas, 2, ',', '.') }}</td>
                     <td>{{ $item->penggunaan }}</td>
+                    <td class="text-center">{{ $item->has_bukti ? 'Ada' : '-' }}</td>
                     <td class="text-center">{{ $item->created_at ? $item->created_at->format('d/m/Y') : '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="11" class="text-center" style="padding: 16px; color: #64748b; font-style: italic;">
+                    <td colspan="12" class="text-center" style="padding: 16px; color: #64748b; font-style: italic;">
                         Belum ada data laporan berkas BPN yang sesuai dengan kriteria filter.
                     </td>
                 </tr>
@@ -209,7 +211,7 @@
                 <tr class="total-row">
                     <td colspan="8" class="text-right">TOTAL LUAS TANAH (M²)</td>
                     <td class="text-right">{{ number_format($totalLuas ?? 0, 2, ',', '.') }}</td>
-                    <td colspan="2" class="text-center">-</td>
+                    <td colspan="3" class="text-center">-</td>
                 </tr>
             @endif
         </tbody>

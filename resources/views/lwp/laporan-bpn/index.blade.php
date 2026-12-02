@@ -174,6 +174,65 @@
         </div>
     </div>
 </div>
+
+<!-- Native Modal Dialog for Bukti Preview (Image or PDF) -->
+<dialog id="buktiPreviewDialog" closedby="any" aria-labelledby="buktiPreviewTitle" class="bukti-preview-dialog m-auto w-[95vw] max-w-5xl h-[88vh] max-h-[900px] p-0 rounded-3xl bg-white shadow-2xl border border-slate-200/80 overflow-hidden">
+    <div class="flex flex-col w-full h-full">
+        <div class="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-slate-100 bg-white shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="buktiDialogBadge" class="w-10 h-10 rounded-2xl bg-nu-green-50 text-nu-green-700 flex items-center justify-center shrink-0 font-black text-xs">
+                    FILE
+                </div>
+                <div class="min-w-0">
+                    <h1 id="buktiPreviewTitle" class="text-sm sm:text-base font-black text-slate-900 truncate">Pratinjau Bukti Pendaftaran</h1>
+                    <p id="buktiPreviewFilename" class="text-[11px] font-semibold text-slate-400 truncate"></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="buktiOpenNewTabLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                    Tab Baru
+                </a>
+                <a id="buktiDownloadLink" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-nu-green-600 hover:bg-nu-green-700 text-white text-xs font-black transition-colors shadow-sm">
+                    Unduh
+                </a>
+                <form method="dialog" class="inline-flex">
+                    <button type="submit" autofocus aria-label="Tutup pratinjau bukti" class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="relative flex-1 bg-slate-100 overflow-auto flex items-center justify-center">
+            <div id="buktiPreviewLoading" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-50">
+                <svg class="w-8 h-8 animate-spin text-nu-green-600" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span class="text-xs font-bold text-slate-500">Memuat dokumen bukti...</span>
+            </div>
+            <iframe id="buktiPreviewFrame" title="Pratinjau Dokumen PDF Bukti Pendaftaran BPN" class="hidden w-full h-full border-0 bg-slate-100" src="about:blank"></iframe>
+            <img id="buktiPreviewImage" src="" alt="Pratinjau Foto Bukti Pendaftaran BPN" class="hidden max-w-full max-h-full object-contain p-4">
+        </div>
+    </div>
+</dialog>
+
+<style>
+    .bukti-preview-dialog:modal {
+        overscroll-behavior: contain;
+    }
+    .bukti-preview-dialog[open] {
+        display: flex;
+    }
+    .bukti-preview-dialog::backdrop {
+        background-color: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(4px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+</style>
 @endsection
 
 @section('scripts')
@@ -190,6 +249,80 @@ document.addEventListener('DOMContentLoaded', function () {
     const copyBtn = document.getElementById('copyBpnFormLink');
     const btnExportExcel = document.getElementById('btnExportBpnExcel');
     const btnExportPdf = document.getElementById('btnExportBpnPdf');
+
+    // Bukti Preview Modal (Image or PDF)
+    const buktiDialog = document.getElementById('buktiPreviewDialog');
+    const buktiFrame = document.getElementById('buktiPreviewFrame');
+    const buktiImage = document.getElementById('buktiPreviewImage');
+    const buktiLoading = document.getElementById('buktiPreviewLoading');
+    const buktiTitle = document.getElementById('buktiPreviewTitle');
+    const buktiFilename = document.getElementById('buktiPreviewFilename');
+    const buktiBadge = document.getElementById('buktiDialogBadge');
+    const buktiOpenTab = document.getElementById('buktiOpenNewTabLink');
+    const buktiDownload = document.getElementById('buktiDownloadLink');
+
+    function openBuktiPreview(url, downloadUrl, type, title, filename) {
+        if (!buktiDialog) return;
+        buktiTitle.textContent = title || 'Pratinjau Bukti Pendaftaran';
+        buktiFilename.textContent = filename || '';
+        buktiOpenTab.setAttribute('href', url);
+        buktiDownload.setAttribute('href', downloadUrl || url);
+        buktiLoading.classList.remove('hidden');
+
+        if (type === 'pdf') {
+            buktiBadge.textContent = 'PDF';
+            buktiBadge.className = 'w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 font-black text-xs';
+            buktiImage.classList.add('hidden');
+            buktiImage.src = '';
+            buktiFrame.classList.remove('hidden');
+            buktiFrame.src = url;
+        } else {
+            buktiBadge.textContent = 'IMG';
+            buktiBadge.className = 'w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 font-black text-xs';
+            buktiFrame.classList.add('hidden');
+            buktiFrame.src = 'about:blank';
+            buktiImage.classList.remove('hidden');
+            buktiImage.src = url;
+        }
+
+        buktiDialog.showModal();
+    }
+
+    if (buktiFrame) {
+        buktiFrame.addEventListener('load', function () {
+            if (buktiFrame.src && buktiFrame.src !== 'about:blank') {
+                buktiLoading.classList.add('hidden');
+            }
+        });
+    }
+    if (buktiImage) {
+        buktiImage.addEventListener('load', function () {
+            if (buktiImage.src) buktiLoading.classList.add('hidden');
+        });
+        buktiImage.addEventListener('error', function () {
+            buktiLoading.classList.add('hidden');
+        });
+    }
+    if (buktiDialog) {
+        buktiDialog.addEventListener('close', function () {
+            buktiDialog.returnValue = '';
+            buktiFrame.src = 'about:blank';
+            buktiImage.src = '';
+            buktiFrame.classList.add('hidden');
+            buktiImage.classList.add('hidden');
+            buktiLoading.classList.remove('hidden');
+        });
+
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutside = (e, d) => {
+                const r = d.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            buktiDialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, buktiDialog); });
+            buktiDialog.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e, buktiDialog)) buktiDialog.close(); });
+        }
+    }
 
     let currentUrl = window.location.href;
     let searchTimer = null;
@@ -260,6 +393,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function bindDynamicHandlers() {
+        container.querySelectorAll('button[data-preview-bukti]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                openBuktiPreview(
+                    this.getAttribute('data-bukti-url'),
+                    this.getAttribute('data-download-url'),
+                    this.getAttribute('data-bukti-type'),
+                    this.getAttribute('data-bukti-title'),
+                    this.getAttribute('data-bukti-filename')
+                );
+            });
+        });
+
         container.querySelectorAll('a[data-ajax-page]').forEach(function (link) {
             link.addEventListener('click', function (e) {
                 e.preventDefault();

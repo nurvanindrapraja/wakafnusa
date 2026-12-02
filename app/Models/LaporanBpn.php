@@ -25,6 +25,9 @@ class LaporanBpn extends Model
         'kelurahan',
         'luas',
         'penggunaan',
+        'file_bukti_path',
+        'file_bukti_original_name',
+        'file_bukti_mime',
     ];
 
     protected function casts(): array
@@ -62,5 +65,32 @@ class LaporanBpn extends Model
         }
 
         return '-';
+    }
+
+    public function getHasBuktiAttribute(): bool
+    {
+        return !empty($this->file_bukti_path);
+    }
+
+    public function getIsBuktiPdfAttribute(): bool
+    {
+        if (!$this->has_bukti) {
+            return false;
+        }
+        if ($this->file_bukti_mime && str_contains(strtolower($this->file_bukti_mime), 'pdf')) {
+            return true;
+        }
+        return str_ends_with(strtolower((string) $this->file_bukti_path), '.pdf');
+    }
+
+    public function getIsBuktiImageAttribute(): bool
+    {
+        if (!$this->has_bukti) {
+            return false;
+        }
+        if ($this->file_bukti_mime && str_starts_with(strtolower($this->file_bukti_mime), 'image/')) {
+            return true;
+        }
+        return (bool) preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', (string) $this->file_bukti_path);
     }
 }
