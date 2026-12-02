@@ -45,6 +45,10 @@ Route::post('/pendaftaran-aset-wakaf', [App\Http\Controllers\PublicSite\AssetReg
 Route::get('/pendaftaran-aset-wakaf/cek-status', [App\Http\Controllers\PublicSite\AssetRegistrationController::class, 'showStatusForm'])->name('land-waqf.check-status.form');
 Route::get('/pendaftaran-aset-wakaf/download/{id}', [App\Http\Controllers\PublicSite\AssetRegistrationController::class, 'downloadPdf'])->name('land-waqf.register.download');
 
+// ── Public Form Pendataan Pengurus LWP PCNU se-Jawa Timur ───────
+Route::get('/pendataan-pengurus-lwp', [App\Http\Controllers\PublicSite\LwpPengurusController::class, 'showForm'])->name('lwp-pengurus.form');
+Route::post('/pendataan-pengurus-lwp', [App\Http\Controllers\PublicSite\LwpPengurusController::class, 'store'])->name('lwp-pengurus.store');
+
 // ── LWP Admin Portal ──────────────────────────────────────────
 Route::prefix('lwp')->group(function() {
     Route::get('/login', [App\Http\Controllers\Lwp\AuthController::class, 'showLogin'])->name('lwp.login');
@@ -88,6 +92,7 @@ Route::prefix('lwp')->group(function() {
             Route::post('/pengajuan/{id}/complete', [App\Http\Controllers\Lwp\PengajuanController::class, 'complete'])->name('lwp.pengajuan.complete');
             Route::post('/pengajuan/{id}/cancel', [App\Http\Controllers\Lwp\PengajuanController::class, 'cancel'])->name('lwp.pengajuan.cancel');
             Route::post('/pengajuan/{id}/export', [App\Http\Controllers\Lwp\PengajuanController::class, 'exportToSiwaknu'])->name('lwp.pengajuan.export');
+            Route::delete('/pengajuan/{id}', [App\Http\Controllers\Lwp\PengajuanController::class, 'destroy'])->name('lwp.pengajuan.destroy');
 
             // User Management Routes
             Route::get('/users', [App\Http\Controllers\Lwp\UserController::class, 'index'])->name('lwp.users.index');
@@ -116,6 +121,14 @@ Route::prefix('lwp')->group(function() {
                 Route::get('/{kode_lokasi}', [App\Http\Controllers\Lwp\LokasiController::class, 'show'])->name('show');
                 Route::post('/{kode_lokasi}/update', [App\Http\Controllers\Lwp\LokasiController::class, 'update'])->name('update');
                 Route::delete('/{kode_lokasi}', [App\Http\Controllers\Lwp\LokasiController::class, 'destroy'])->name('destroy');
+            });
+
+            // Daftar Hasil Entrian Form Pengurus LWP (Hanya Admin PBNU [91] atau Admin APP [9])
+            Route::prefix('pengurus-lwp')->name('lwp.pengurus-lwp.')->group(function() {
+                Route::get('/', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'index'])->name('index');
+                Route::get('/{id}/sk', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'viewSk'])->name('view-sk');
+                Route::get('/{id}/download-sk', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'downloadSk'])->name('download-sk');
+                Route::delete('/{id}', [App\Http\Controllers\Lwp\PengurusLwpController::class, 'destroy'])->name('destroy');
             });
 
             // Import Data Wakaf Routes (Hanya Admin PBNU [91] atau Admin APP [9])
@@ -239,6 +252,14 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('dashboard/admin')->name('admi
     Route::get('/templates', [App\Http\Controllers\Admin\TemplateController::class, 'index'])->name('templates.index');
     Route::post('/templates', [App\Http\Controllers\Admin\TemplateController::class, 'store'])->name('templates.store');
     Route::delete('/templates/{template}', [App\Http\Controllers\Admin\TemplateController::class, 'destroy'])->name('templates.destroy');
+
+    // Daftar Pengurus LWP PCNU
+    Route::prefix('pengurus-lwp')->name('pengurus-lwp.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\LwpPengurusController::class, 'index'])->name('index');
+        Route::get('/{pengurusLwp}/sk', [App\Http\Controllers\Admin\LwpPengurusController::class, 'viewSk'])->name('view-sk');
+        Route::get('/{pengurusLwp}/download-sk', [App\Http\Controllers\Admin\LwpPengurusController::class, 'downloadSk'])->name('download-sk');
+        Route::delete('/{pengurusLwp}', [App\Http\Controllers\Admin\LwpPengurusController::class, 'destroy'])->name('destroy');
+    });
 });
 
 // Pelaksana Template Route (Add inside Pelaksana group)

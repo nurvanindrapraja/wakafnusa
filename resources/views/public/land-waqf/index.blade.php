@@ -29,6 +29,11 @@
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                         Cek Status Pendaftaran
                     </a>
+
+                    <a href="{{ route('lwp-pengurus.form') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-nu-green-50 text-nu-green-700 rounded-xl font-bold text-sm hover:bg-nu-green-100 transition-all">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        Pendataan Pengurus LWP
+                    </a>
                     
                     <a href="{{ route('lwp.login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-nu-green-50 text-nu-green-700 rounded-xl font-bold text-sm hover:bg-nu-green-100 transition-all">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
