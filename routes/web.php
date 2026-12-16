@@ -53,6 +53,12 @@ Route::post('/pendataan-pengurus-lwp', [App\Http\Controllers\PublicSite\LwpPengu
 Route::get('/pelaporan-berkas-bpn', [App\Http\Controllers\PublicSite\LaporanBpnController::class, 'showForm'])->name('laporan-bpn.form');
 Route::post('/pelaporan-berkas-bpn', [App\Http\Controllers\PublicSite\LaporanBpnController::class, 'store'])->name('laporan-bpn.store');
 
+// ── Public Portal Menu Pendataan Wakaf & Form Akan Diajukan BPN ─
+Route::get('/pendataan-wakaf', [App\Http\Controllers\PublicSite\PengajuanBpnController::class, 'menu'])->name('pendataan-wakaf.menu');
+Route::get('/pengajuan-tanah-wakaf-bpn', [App\Http\Controllers\PublicSite\PengajuanBpnController::class, 'showForm'])->name('pengajuan-bpn.form');
+Route::post('/pengajuan-tanah-wakaf-bpn', [App\Http\Controllers\PublicSite\PengajuanBpnController::class, 'store'])->name('pengajuan-bpn.store');
+Route::get('/pengajuan-tanah-wakaf-bpn/template/{templateKey}', [App\Http\Controllers\PublicSite\PengajuanBpnController::class, 'downloadTemplate'])->name('pengajuan-bpn.template');
+
 // ── LWP Admin Portal ──────────────────────────────────────────
 Route::prefix('lwp')->group(function() {
     Route::get('/login', [App\Http\Controllers\Lwp\AuthController::class, 'showLogin'])->name('lwp.login');
@@ -145,6 +151,23 @@ Route::prefix('lwp')->group(function() {
                 Route::get('/{id}/bukti', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'viewBukti'])->name('view-bukti');
                 Route::get('/{id}/download-bukti', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'downloadBukti'])->name('download-bukti');
                 Route::delete('/{id}', [App\Http\Controllers\Lwp\LaporanBpnController::class, 'destroy'])->name('destroy');
+            });
+
+            // Daftar Pendataan Tanah Wakaf Akan Diajukan ke BPN (Hanya Admin PBNU [91] atau Admin APP [9])
+            Route::prefix('pengajuan-bpn')->name('lwp.pengajuan-bpn.')->group(function() {
+                Route::get('/', [App\Http\Controllers\Lwp\PengajuanBpnController::class, 'index'])->name('index');
+                Route::get('/export', [App\Http\Controllers\Lwp\PengajuanBpnController::class, 'export'])->name('export');
+                Route::get('/{id}', [App\Http\Controllers\Lwp\PengajuanBpnController::class, 'show'])->name('show');
+                Route::post('/{id}/status', [App\Http\Controllers\Lwp\PengajuanBpnController::class, 'updateStatus'])->name('update-status');
+                Route::get('/{id}/dokumen/{docKey}', [App\Http\Controllers\Lwp\PengajuanBpnController::class, 'viewDokumen'])->name('view-dokumen');
+                Route::get('/{id}/dokumen/{docKey}/download', [App\Http\Controllers\Lwp\PengajuanBpnController::class, 'downloadDokumen'])->name('download-dokumen');
+                Route::delete('/{id}', [App\Http\Controllers\Lwp\PengajuanBpnController::class, 'destroy'])->name('destroy');
+            });
+
+            // Laporan Rekap Pendataan Wakaf 3 Kategori (Hanya Admin PBNU [91] atau Admin APP [9])
+            Route::prefix('rekap-pendataan-wakaf')->name('lwp.rekap-pendataan-wakaf.')->group(function() {
+                Route::get('/', [App\Http\Controllers\Lwp\RekapPendataanWakafController::class, 'index'])->name('index');
+                Route::get('/export', [App\Http\Controllers\Lwp\RekapPendataanWakafController::class, 'export'])->name('export');
             });
 
             // Import Data Wakaf Routes (Hanya Admin PBNU [91] atau Admin APP [9])
@@ -285,6 +308,23 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('dashboard/admin')->name('admi
         Route::get('/{laporanBpn}/bukti', [App\Http\Controllers\Admin\LaporanBpnController::class, 'viewBukti'])->name('view-bukti');
         Route::get('/{laporanBpn}/download-bukti', [App\Http\Controllers\Admin\LaporanBpnController::class, 'downloadBukti'])->name('download-bukti');
         Route::delete('/{laporanBpn}', [App\Http\Controllers\Admin\LaporanBpnController::class, 'destroy'])->name('destroy');
+    });
+
+    // Daftar Pendataan Tanah Wakaf Akan Diajukan ke BPN
+    Route::prefix('pengajuan-bpn')->name('pengajuan-bpn.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\PengajuanBpnController::class, 'index'])->name('index');
+        Route::get('/export', [App\Http\Controllers\Admin\PengajuanBpnController::class, 'export'])->name('export');
+        Route::get('/{pengajuanBpn}', [App\Http\Controllers\Admin\PengajuanBpnController::class, 'show'])->name('show');
+        Route::post('/{pengajuanBpn}/status', [App\Http\Controllers\Admin\PengajuanBpnController::class, 'updateStatus'])->name('update-status');
+        Route::get('/{pengajuanBpn}/dokumen/{docKey}', [App\Http\Controllers\Admin\PengajuanBpnController::class, 'viewDokumen'])->name('view-dokumen');
+        Route::get('/{pengajuanBpn}/dokumen/{docKey}/download', [App\Http\Controllers\Admin\PengajuanBpnController::class, 'downloadDokumen'])->name('download-dokumen');
+        Route::delete('/{pengajuanBpn}', [App\Http\Controllers\Admin\PengajuanBpnController::class, 'destroy'])->name('destroy');
+    });
+
+    // Laporan Rekap Pendataan Wakaf (3 Kategori)
+    Route::prefix('rekap-pendataan-wakaf')->name('rekap-pendataan-wakaf.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Admin\RekapPendataanWakafController::class, 'index'])->name('index');
+        Route::get('/export', [App\Http\Controllers\Admin\RekapPendataanWakafController::class, 'export'])->name('export');
     });
 });
 
