@@ -106,7 +106,7 @@
                       enctype="multipart/form-data"
                       aria-labelledby="form-heading"
                       novalidate
-                      class="p-6 sm:p-8 md:p-12 space-y-9">
+                      class="p-6 sm:p-8 md:p-12 space-y-8">
                     @csrf
 
                     <!-- Honeypot -->
@@ -147,7 +147,7 @@
                         </div>
 
                         <!-- Dynamic Info Box for Selected Jenis Tanah -->
-                        <div id="jenisTanahInfoCard" class="hidden rounded-2xl bg-nu-green-50/70 border border-nu-green-200/80 p-5 space-y-3 text-xs text-surface-700">
+                        <div id="jenisTanahInfoCard" class="hidden rounded-2xl bg-nu-green-50 border border-nu-green-200 p-5 space-y-3 text-xs text-surface-700">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span id="info-dasar-pasal" class="font-black text-nu-green-800 uppercase tracking-wider text-[11px]"></span>
                                 <span id="info-selama-lamanya" class="px-2.5 py-1 rounded-full bg-white border border-nu-green-200 text-nu-green-800 font-bold text-[11px]"></span>
@@ -156,17 +156,17 @@
                             <p><strong class="text-surface-900">Alur di BPN:</strong> <span id="info-prosedur"></span></p>
 
                             <!-- Conditional options for HM -->
-                            <div id="opt-wakaf-sebagian" class="hidden pt-2 border-t border-nu-green-200/60">
+                            <div id="opt-wakaf-sebagian" class="hidden pt-2 border-t border-nu-green-200">
                                 <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
-                                    <input type="checkbox" id="wakaf_sebagian" name="wakaf_sebagian" value="1" {{ old('wakaf_sebagian') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded accent-nu-green-600">
+                                    <input type="checkbox" id="wakaf_sebagian" name="wakaf_sebagian" value="1" {{ old('wakaf_sebagian') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded" style="accent-color: #006400;">
                                     <span class="font-semibold text-surface-800">Hanya sebagian dari bidang Hak Milik yang diwakafkan <span class="text-surface-500 font-normal">(wajib pengukuran &amp; pemisahan sertipikat terlebih dahulu)</span></span>
                                 </label>
                             </div>
 
                             <!-- Conditional options for HGU/HGB/HP atas TN -->
-                            <div id="opt-catatan-izin" class="hidden pt-2 border-t border-nu-green-200/60">
+                            <div id="opt-catatan-izin" class="hidden pt-2 border-t border-nu-green-200">
                                 <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
-                                    <input type="checkbox" id="memuat_catatan_izin" name="memuat_catatan_izin" value="1" {{ old('memuat_catatan_izin') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded accent-nu-green-600">
+                                    <input type="checkbox" id="memuat_catatan_izin" name="memuat_catatan_izin" value="1" {{ old('memuat_catatan_izin') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded" style="accent-color: #006400;">
                                     <span class="font-semibold text-surface-800">Sertipikat memuat catatan wajib izin pengalihan <span class="text-surface-500 font-normal">(wajib melampirkan Izin Pejabat Berwenang sebelum AIW ditandatangani)</span></span>
                                 </label>
                             </div>
@@ -504,7 +504,7 @@
 
                         <button type="submit"
                                 id="btnSubmitForm"
-                                class="w-full py-4 px-6 bg-nu-green-600 hover:bg-nu-green-700 disabled:bg-nu-green-600/60 disabled:cursor-not-allowed text-white rounded-2xl font-black text-sm uppercase tracking-widest transition-all shadow-xl shadow-nu-green-600/20 flex items-center justify-center gap-3">
+                                class="w-full py-4 px-6 bg-nu-green-600 hover:bg-nu-green-700 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-2xl font-black text-sm uppercase tracking-widest transition-all shadow-xl shadow-nu-green-600/20 flex items-center justify-center gap-3">
                             <svg id="submitSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -745,7 +745,7 @@
                         : '';
 
                     return `
-                    <div class="rounded-2xl border border-surface-200 bg-white p-4 sm:p-5 hover:border-nu-green-300 transition-all" data-doc-card="${escapeHtml(doc.key)}">
+                    <div class="rounded-2xl border border-surface-200 bg-white p-5 hover:border-nu-green-300 transition-all" data-doc-card="${escapeHtml(doc.key)}">
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div class="space-y-1 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
