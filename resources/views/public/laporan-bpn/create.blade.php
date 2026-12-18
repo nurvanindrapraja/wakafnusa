@@ -6,11 +6,11 @@
 
             <!-- Back Link -->
             <div class="mb-6">
-                <a href="{{ route('land-waqf.catalog') }}" class="inline-flex items-center gap-2 text-xs font-bold text-surface-500 hover:text-nu-green-700 transition-colors">
+                <a href="{{ route('pendataan-wakaf.menu') }}" class="inline-flex items-center gap-2 text-xs font-bold text-surface-500 hover:text-nu-green-700 transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    Kembali ke Katalog Wakaf Tanah
+                    Kembali ke Menu Pendataan Wakaf
                 </a>
             </div>
 
@@ -90,8 +90,8 @@
                         <button type="button" id="btnSubmitAnother" class="w-full sm:w-auto px-6 py-3.5 bg-nu-green-600 hover:bg-nu-green-700 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-nu-green-600/20">
                             Laporkan Berkas Lainnya
                         </button>
-                        <a href="{{ route('land-waqf.catalog') }}" class="w-full sm:w-auto px-6 py-3.5 bg-surface-100 hover:bg-surface-200 text-surface-700 rounded-xl font-bold text-sm transition-all">
-                            Kembali ke Katalog Wakaf
+                        <a href="{{ route('pendataan-wakaf.menu') }}" class="w-full sm:w-auto px-6 py-3.5 bg-surface-100 hover:bg-surface-200 text-surface-700 rounded-xl font-bold text-sm transition-all">
+                            Kembali ke Menu Pendataan Wakaf
                         </a>
                     </div>
                 </div>

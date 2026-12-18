@@ -166,10 +166,10 @@ class PengajuanBpnSpec
             'aiw_apaiw' => [
                 'key' => 'aiw_apaiw',
                 'label' => 'Akta Ikrar Wakaf (AIW) atau APAIW',
-                'description' => 'Akta resmi dari PPAIW (KUA). Jika belum memiliki, unduh formulir persiapan data ikrar wakaf untuk diserahkan ke PPAIW/KUA.',
-                'has_template' => true,
-                'template_key' => 'persiapan_aiw_apaiw',
-                'template_label' => 'Template Formulir Persiapan AIW / APAIW',
+                'description' => 'Scan/foto Akta Ikrar Wakaf (AIW) atau Akta Pengganti Akta Ikrar Wakaf (APAIW) resmi dari PPAIW (KUA Kecamatan).',
+                'has_template' => false,
+                'template_key' => null,
+                'template_label' => null,
             ],
             'pengesahan_nazhir' => [
                 'key' => 'pengesahan_nazhir',

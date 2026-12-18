@@ -517,6 +517,90 @@
         </div>
     </div>
 
+    <!-- Native Modal Dialog: Pratinjau Template PDF sebelum Download -->
+    <style>
+        dialog#templatePdfPreviewDialog {
+            width: min(94vw, 960px);
+            height: 88vh;
+            max-width: 960px;
+            max-height: 88vh;
+            margin: auto;
+            padding: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 1.5rem;
+            background: #ffffff;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+            overflow: hidden;
+        }
+        dialog#templatePdfPreviewDialog[open] {
+            display: flex;
+            flex-direction: column;
+        }
+        dialog#templatePdfPreviewDialog:modal {
+            overscroll-behavior: contain;
+        }
+        dialog#templatePdfPreviewDialog::backdrop {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+        .tpl-modal-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .tpl-modal-body {
+            flex: 1;
+            position: relative;
+            background: #f1f5f9;
+            padding: 0.75rem;
+            min-height: 0;
+        }
+        .tpl-modal-iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 0.75rem;
+            background: #ffffff;
+        }
+    </style>
+
+    <dialog id="templatePdfPreviewDialog" closedby="any" aria-labelledby="tplPreviewTitle">
+        <div class="tpl-modal-header">
+            <div style="min-width: 0; flex: 1;">
+                <h1 id="tplPreviewTitle" class="text-sm font-black text-surface-900 truncate">Pratinjau Template Dokumen PDF</h1>
+                <p class="text-xs text-surface-500">Periksa isi template sebelum mengunduh untuk dicetak atau diedit.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a id="tplPreviewDownloadDocx" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-colors">
+                    Download Word (.docx)
+                </a>
+                <a id="tplPreviewDownloadPdf" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-nu-green-600 hover:bg-nu-green-700 text-white text-xs font-bold transition-colors">
+                    Download PDF
+                </a>
+                <form method="dialog" style="margin: 0;">
+                    <button type="submit" value="close" class="p-2 rounded-xl text-surface-500 hover:bg-surface-200 transition-colors" aria-label="Tutup pratinjau template">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="tpl-modal-body">
+            <div id="tplPreviewLoading" class="flex items-center justify-center h-full text-xs font-bold text-surface-500">
+                Memuat pratinjau PDF...
+            </div>
+            <iframe id="tplPreviewIframe" src="about:blank" title="Pratinjau Template PDF" class="tpl-modal-iframe hidden"></iframe>
+        </div>
+    </dialog>
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const JENIS_SPEC = @json($jenisTanahSpec);
@@ -618,9 +702,12 @@
                 return opt ? opt.textContent.trim() : '';
             }
 
-            function buildTemplateUrl(templateKey, format) {
+            function buildTemplateUrl(templateKey, format, preview = false) {
                 const params = new URLSearchParams();
                 params.set('format', format);
+                if (preview) {
+                    params.set('preview', '1');
+                }
 
                 const pairs = {
                     nama_pemohon: document.getElementById('nama_pemohon')?.value || '',
@@ -736,9 +823,10 @@
                                 <button type="button"
                                         data-template-key="${escapeHtml(doc.template_key)}"
                                         data-template-format="pdf"
+                                        data-template-title="${escapeHtml(doc.template_label || doc.label)}"
                                         class="btn-download-template inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-                                    Template PDF
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                    Preview &amp; Template PDF
                                 </button>
                             </div>
                         </div>`
@@ -786,13 +874,67 @@
                 cbCatatanIzin.addEventListener('change', renderDocumentsForJenis);
             }
 
-            // Event delegation for template download, file selection, and clear file
+            // ── Template PDF Preview Modal ────────────────────────────────
+            const tplDialog = document.getElementById('templatePdfPreviewDialog');
+            const tplTitle = document.getElementById('tplPreviewTitle');
+            const tplIframe = document.getElementById('tplPreviewIframe');
+            const tplLoading = document.getElementById('tplPreviewLoading');
+            const tplDownloadPdf = document.getElementById('tplPreviewDownloadPdf');
+            const tplDownloadDocx = document.getElementById('tplPreviewDownloadDocx');
+
+            if (tplDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+                const isOutside = (ev) => {
+                    const r = tplDialog.getBoundingClientRect();
+                    return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+                };
+                let downOut = false;
+                tplDialog.addEventListener('pointerdown', (ev) => { downOut = isOutside(ev); });
+                tplDialog.addEventListener('pointerup', (ev) => { if (downOut && isOutside(ev)) tplDialog.close(); });
+            }
+
+            if (tplDialog) {
+                tplDialog.addEventListener('close', () => {
+                    tplIframe.src = 'about:blank';
+                    tplIframe.classList.add('hidden');
+                    tplLoading.classList.remove('hidden');
+                    tplDialog.returnValue = '';
+                });
+            }
+
+            if (tplIframe) {
+                tplIframe.addEventListener('load', () => {
+                    if (tplIframe.src && tplIframe.src !== 'about:blank') {
+                        tplLoading.classList.add('hidden');
+                        tplIframe.classList.remove('hidden');
+                    }
+                });
+            }
+
+            function openTemplatePdfPreview(templateKey, titleText) {
+                if (!tplDialog) {
+                    window.location.href = buildTemplateUrl(templateKey, 'pdf', false);
+                    return;
+                }
+                tplTitle.textContent = titleText || 'Pratinjau Template Dokumen PDF';
+                tplDownloadPdf.href = buildTemplateUrl(templateKey, 'pdf', false);
+                tplDownloadDocx.href = buildTemplateUrl(templateKey, 'docx', false);
+                tplIframe.classList.add('hidden');
+                tplLoading.classList.remove('hidden');
+                tplIframe.src = buildTemplateUrl(templateKey, 'pdf', true);
+                tplDialog.showModal();
+            }
+
+            // Event delegation for template download/preview, file selection, and clear file
             docsContainer.addEventListener('click', function (e) {
                 const tplBtn = e.target.closest('.btn-download-template');
                 if (tplBtn) {
                     const key = tplBtn.dataset.templateKey;
                     const fmt = tplBtn.dataset.templateFormat || 'docx';
-                    window.location.href = buildTemplateUrl(key, fmt);
+                    if (fmt === 'pdf') {
+                        openTemplatePdfPreview(key, tplBtn.dataset.templateTitle || 'Pratinjau Template Dokumen PDF');
+                    } else {
+                        window.location.href = buildTemplateUrl(key, fmt, false);
+                    }
                     return;
                 }
 

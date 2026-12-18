@@ -7,6 +7,16 @@
             <!-- Progress Bar -->
             <div id="statusProgressBar" class="fixed top-0 left-0 w-full h-1 bg-nu-green-600 transform -translate-x-full transition-transform duration-300 z-[100] pointer-events-none"></div>
 
+            <!-- Back Link -->
+            <div class="mb-6">
+                <a href="{{ route('pendataan-wakaf.menu') }}" class="inline-flex items-center gap-2 text-xs font-bold text-surface-500 hover:text-nu-green-700 transition-colors">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Kembali ke Menu Pendataan Wakaf
+                </a>
+            </div>
+
             <!-- Header Section -->
             <div class="text-center mb-10">
                 <h1 class="text-3xl md:text-4xl font-black text-surface-900 tracking-tight uppercase">Cek Status Pendaftaran Aset</h1>
@@ -31,8 +41,8 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                        <a href="{{ route('land-waqf.catalog') }}" class="inline-flex items-center gap-2 px-6 py-3.5 bg-surface-100 text-surface-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-surface-200 transition-all">
-                            Kembali ke Katalog
+                        <a href="{{ route('pendataan-wakaf.menu') }}" class="inline-flex items-center gap-2 px-6 py-3.5 bg-surface-100 text-surface-600 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-surface-200 transition-all">
+                            Kembali ke Menu Pendataan Wakaf
                         </a>
                         <button type="submit" id="btnSubmitStatus" class="inline-flex items-center gap-2 px-8 py-3.5 bg-nu-green-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-nu-green-100 hover:bg-nu-green-700 transition-all">
                             Cari Pendaftaran

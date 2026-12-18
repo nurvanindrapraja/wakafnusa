@@ -4,6 +4,16 @@
     <div class="py-12 pt-36 bg-surface-50 min-h-screen">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             
+            <!-- Back Link -->
+            <div class="mb-6">
+                <a href="{{ route('pendataan-wakaf.menu') }}" class="inline-flex items-center gap-2 text-xs font-bold text-surface-500 hover:text-nu-green-700 transition-colors">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Kembali ke Menu Pendataan Wakaf
+                </a>
+            </div>
+
             <!-- Header Section -->
             <div class="text-center mb-10">
                 <h1 class="text-3xl md:text-4xl font-black text-surface-900 tracking-tight uppercase">Pendaftaran Aset Anda</h1>
@@ -429,7 +439,7 @@
                         Unduh Bukti Pendaftaran (PDF)
                     </a>
                     
-                    <a href="{{ route('land-waqf.stats') }}" class="block w-full py-4 rounded-2xl bg-white border border-surface-200 text-surface-600 text-xs font-black uppercase tracking-wider hover:bg-surface-50 transition-all">Selesai</a>
+                    <a href="{{ route('pendataan-wakaf.menu') }}" class="block w-full py-4 rounded-2xl bg-white border border-surface-200 text-surface-600 text-xs font-black uppercase tracking-wider hover:bg-surface-50 transition-all">Kembali ke Menu Pendataan Wakaf</a>
                 </div>
             </div>
         </div>

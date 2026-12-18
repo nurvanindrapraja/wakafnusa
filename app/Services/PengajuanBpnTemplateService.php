@@ -77,47 +77,6 @@ class PengajuanBpnTemplateService
                 ],
             ],
 
-            'persiapan_aiw_apaiw' => [
-                'filename' => 'Template_Formulir_Persiapan_AIW_APAIW',
-                'title' => 'FORMULIR PERSIAPAN DATA AKTA IKRAR WAKAF (AIW / APAIW)',
-                'subtitle' => 'Lembar Isian Data untuk Pembuatan AIW / APAIW di PPAIW (KUA Kecamatan)',
-                'paragraphs_before' => [
-                    'Formulir ini digunakan untuk menyiapkan seluruh data Wakif, Nazhir, Saksi, dan objek tanah wakaf sebelum pelaksanaan Ikrar Wakaf atau pembuatan APAIW di hadapan Pejabat Pembuat Akta Ikrar Wakaf (PPAIW / Kepala KUA).',
-                    'A. DATA WAKIF (PIHAK YANG MEWAKAFKAN)',
-                ],
-                'fields' => [
-                    ['Nama Lengkap Wakif', $namaWakif],
-                    ['NIK / No. KTP', '........................................................'],
-                    ['Tempat / Tanggal Lahir', '........................................................'],
-                    ['Pekerjaan', '........................................................'],
-                    ['Alamat Lengkap', '........................................................'],
-                    ['Status Pengajuan Akta', '[  ] AIW (Wakif Hadir)   /   [  ] APAIW (Wakif Meninggal/Tidak Diketahui)'],
-                ],
-                'middle_heading' => 'B. DATA NAZHIR, SAKSI & OBJEK TANAH WAKAF',
-                'fields_2' => [
-                    ['Nama Nazhir', $namaNazhir],
-                    ['Perwakilan / Pengurus Nazhir', $namaPemohon . ' (HP: ' . $noHp . ')'],
-                    ['Jenis / Status Tanah', $jenisTanah],
-                    ['Nomor Sertipikat / Alas Hak', '........................................................'],
-                    ['Luas Tanah', "{$luas} m²"],
-                    ['Batas Utara / Selatan', 'Utara: ......................  |  Selatan: ......................'],
-                    ['Batas Timur / Barat', 'Timur: ......................  |  Barat: ......................'],
-                    ['Letak Tanah', "{$alamat}, Ds./Kel. {$kelurahan}, Kec. {$kecamatan}, {$kabupaten}, {$provinsi}"],
-                    ['Peruntukan Wakaf', $penggunaan],
-                    ['Jangka Waktu Wakaf', 'Selama-lamanya / Jangka waktu tertentu: ....................'],
-                    ['Saksi 1 (Nama & NIK)', '........................................................'],
-                    ['Saksi 2 (Nama & NIK)', '........................................................'],
-                    ['Petunjuk / Qarinah (khusus APAIW)', '........................................................'],
-                ],
-                'paragraphs_after' => [
-                    'Catatan Penting (Permen ATR/BPN No. 2 Tahun 2017): Setelah AIW atau APAIW ditandatangani oleh PPAIW, berkas wajib disampaikan oleh PPAIW atas nama Nazhir ke Kantor Pertanahan paling lama 30 (tiga puluh) hari kalender sejak tanggal penandatanganan akta.',
-                ],
-                'signatures' => [
-                    ['role' => 'Wakif / Ahli Waris', 'name' => $namaWakif, 'note' => ''],
-                    ['role' => 'Nazhir / Pemohon', 'name' => $namaPemohon, 'note' => ''],
-                ],
-            ],
-
             'permohonan_pengesahan_nazhir' => [
                 'filename' => 'Template_Permohonan_Pengesahan_Nazhir_KUA',
                 'title' => 'SURAT PERMOHONAN PENGESAHAN NAZHIR WAKAF',
@@ -386,6 +345,15 @@ class PengajuanBpnTemplateService
             $pdf = Pdf::loadView('public.pengajuan-bpn.template_pdf', ['tpl' => $template])
                 ->setPaper('a4', 'portrait');
 
+            if ($request->boolean('preview')) {
+                return response($pdf->output(), 200, [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => 'inline; filename="' . $template['filename'] . '.pdf"',
+                    'X-Frame-Options' => 'SAMEORIGIN',
+                    'Cache-Control' => 'no-cache, no-store, must-revalidate',
+                ]);
+            }
+
             return $pdf->download($template['filename'] . '.pdf');
         }
 
@@ -517,27 +485,12 @@ class PengajuanBpnTemplateService
     private function documentXml(array $tpl): string
     {
         $body = '';
-        $body .= $this->xmlParagraph('LEMBAGA ASET DAN WAKAF NAHDLATUL ULAMA • SIWAKNU', [
-            'align' => 'center',
-            'bold' => true,
-            'size' => 18,
-            'color' => '006400',
-            'after' => 40,
-        ]);
         $body .= $this->xmlParagraph($tpl['title'], [
             'align' => 'center',
             'bold' => true,
             'size' => 26,
             'color' => '0F172A',
-            'after' => 60,
-        ]);
-        $body .= $this->xmlParagraph($tpl['subtitle'], [
-            'align' => 'center',
-            'italic' => true,
-            'size' => 19,
-            'color' => '475569',
             'after' => 200,
-            'border_bottom' => true,
         ]);
 
         foreach ($tpl['paragraphs_before'] as $p) {

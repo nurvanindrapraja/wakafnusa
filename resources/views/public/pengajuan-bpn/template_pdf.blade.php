@@ -6,12 +6,9 @@
     <style>
         @page { margin: 20mm 20mm 20mm 24mm; }
         body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 10.5pt; color: #1e293b; line-height: 1.5; }
-        .kop { text-align: center; border-bottom: 2px solid #006400; padding-bottom: 10px; margin-bottom: 16px; }
-        .kop-kicker { font-size: 8.5pt; font-weight: bold; color: #006400; letter-spacing: 0.8px; text-transform: uppercase; }
-        .kop-title { font-size: 13pt; font-weight: bold; color: #0f172a; margin-top: 4px; }
-        .kop-sub { font-size: 9pt; font-style: italic; color: #475569; margin-top: 3px; }
+        .doc-title { text-align: center; font-size: 13pt; font-weight: bold; color: #0f172a; margin: 0 0 18px 0; }
         p { margin: 0 0 10px 0; text-align: justify; white-space: pre-line; }
-        .section-heading { font-size: 10.5pt; font-weight: bold; color: #006400; margin: 14px 0 8px 0; text-transform: uppercase; }
+        .section-heading { font-size: 10.5pt; font-weight: bold; color: #0f172a; margin: 14px 0 8px 0; text-transform: uppercase; }
         table.fields { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
         table.fields td { padding: 3px 4px; vertical-align: top; font-size: 10pt; }
         table.fields td.lbl { width: 35%; font-weight: bold; }
@@ -24,11 +21,7 @@
     </style>
 </head>
 <body>
-    <div class="kop">
-        <div class="kop-kicker">Lembaga Aset dan Wakaf Nahdlatul Ulama • SIWAKNU</div>
-        <div class="kop-title">{{ $tpl['title'] }}</div>
-        <div class="kop-sub">{{ $tpl['subtitle'] }}</div>
-    </div>
+    <div class="doc-title">{{ $tpl['title'] }}</div>
 
     @foreach($tpl['paragraphs_before'] as $p)
         <p>{{ $p }}</p>

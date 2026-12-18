@@ -68,6 +68,18 @@ class PendataanWakafDanPengajuanBpnTest extends TestCase
             ['KODE_PENG' => '02', 'PENGGUNAAN' => 'MUSHOLA', 'ISDEL' => 0],
         ]);
 
+        if (!Schema::hasTable('mc_pcnu')) {
+            Schema::create('mc_pcnu', function ($table) {
+                $table->increments('ID_PCNU');
+                $table->string('KODE_PCNU', 20);
+                $table->string('NAMA_PCNU', 150);
+            });
+        }
+
+        DB::table('mc_pcnu')->insert([
+            ['KODE_PCNU' => '35.15', 'NAMA_PCNU' => 'PCNU SIDOARJO'],
+        ]);
+
         if (!Schema::hasTable('vw_wakaf_detail')) {
             Schema::create('vw_wakaf_detail', function ($table) {
                 $table->integer('ID_WAKAF')->primary();
@@ -152,11 +164,35 @@ class PendataanWakafDanPengajuanBpnTest extends TestCase
         }
     }
 
-    public function test_template_downloads_work_in_docx_and_pdf_with_prefill()
+    public function test_all_four_public_pages_link_back_to_pendataan_wakaf_menu()
     {
+        $menuUrl = route('pendataan-wakaf.menu');
+
+        foreach ([
+            route('lwp-pengurus.form'),
+            route('land-waqf.register.form'),
+            route('laporan-bpn.form'),
+            route('land-waqf.check-status.form'),
+        ] as $url) {
+            $res = $this->get($url);
+            $res->assertStatus(200);
+            $res->assertSee($menuUrl, false);
+            $res->assertSee('Kembali ke Menu Pendataan Wakaf');
+            $res->assertDontSee('Kembali ke Katalog');
+        }
+    }
+
+    public function test_aiw_has_no_template_and_templates_have_no_header_and_support_pdf_preview()
+    {
+        $catalog = PengajuanBpnSpec::documentsCatalog();
+        $this->assertFalse($catalog['aiw_apaiw']['has_template']);
+        $this->assertNull($catalog['aiw_apaiw']['template_key']);
+
+        $this->get(route('pengajuan-bpn.template', ['templateKey' => 'persiapan_aiw_apaiw']))
+            ->assertStatus(404);
+
         $keys = [
             'surat_permohonan',
-            'persiapan_aiw_apaiw',
             'permohonan_pengesahan_nazhir',
             'pernyataan_bebas_sengketa',
             'pernyataan_bebas_sengketa_desa',
@@ -177,13 +213,39 @@ class PendataanWakafDanPengajuanBpnTest extends TestCase
             $this->assertStringStartsWith('PK', $docxRes->getContent(), "DOCX invalid for {$key}");
         }
 
-        $pdfRes = $this->get(route('pengajuan-bpn.template', [
+        // Verify DOCX XML contains no kop header
+        $tmpZip = tempnam(sys_get_temp_dir(), 'chk_docx_');
+        $docxBytes = $this->get(route('pengajuan-bpn.template', [
+            'templateKey' => 'surat_permohonan',
+            'format' => 'docx',
+        ]))->getContent();
+        file_put_contents($tmpZip, $docxBytes);
+        $zip = new \ZipArchive();
+        $zip->open($tmpZip);
+        $xml = (string) $zip->getFromName('word/document.xml');
+        $zip->close();
+        @unlink($tmpZip);
+        $this->assertStringNotContainsString('LEMBAGA ASET DAN WAKAF', $xml);
+        $this->assertStringNotContainsString('SIWAKNU', $xml);
+
+        // Verify PDF download & inline preview mode
+        $pdfPreview = $this->get(route('pengajuan-bpn.template', [
             'templateKey' => 'surat_permohonan',
             'format' => 'pdf',
+            'preview' => 1,
             'nama_pemohon' => 'H. Ahmad Fauzi',
         ]));
-        $pdfRes->assertStatus(200);
-        $this->assertStringStartsWith('%PDF', $pdfRes->getContent());
+        $pdfPreview->assertStatus(200);
+        $pdfPreview->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringContainsString('inline;', (string) $pdfPreview->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF', $pdfPreview->getContent());
+
+        $pdfDownload = $this->get(route('pengajuan-bpn.template', [
+            'templateKey' => 'surat_permohonan',
+            'format' => 'pdf',
+        ]));
+        $pdfDownload->assertStatus(200);
+        $this->assertStringStartsWith('%PDF', $pdfDownload->getContent());
     }
 
     public function test_public_can_submit_pengajuan_bpn_with_documents_via_ajax()
