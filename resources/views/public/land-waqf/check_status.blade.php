@@ -1,7 +1,7 @@
 <x-public-layout>
     @section('title', 'Cek Status Pendaftaran Aset')
 
-    <div class="py-12 pt-36 bg-surface-50 min-h-screen">
+    <div class="pb-12 pt-32 bg-surface-50 min-h-screen" style="padding-top: 7.5rem;">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <!-- Progress Bar -->

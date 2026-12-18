@@ -4,7 +4,6 @@ namespace App\Services;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use ZipArchive;
 
 /**
@@ -41,10 +40,13 @@ class PengajuanBpnTemplateService
             'surat_permohonan' => [
                 'filename' => 'Template_Surat_Permohonan_Pendaftaran_Tanah_Wakaf',
                 'title' => 'SURAT PERMOHONAN PENDAFTARAN TANAH WAKAF',
-                'subtitle' => 'Berdasarkan Peraturan Menteri ATR/Kepala BPN Nomor 2 Tahun 2017',
+                'recipient_lines' => [
+                    'Kepada Yth.',
+                    "Kepala Kantor Pertanahan {$kabupaten}",
+                    'di Tempat',
+                ],
+                'salutation' => 'Dengan hormat,',
                 'paragraphs_before' => [
-                    "Kepada Yth.\nKepala Kantor Pertanahan {$kabupaten}\ndi Tempat",
-                    'Dengan hormat,',
                     'Yang bertanda tangan di bawah ini (Nazhir / PPAIW atas nama Nazhir):',
                 ],
                 'fields' => [
@@ -58,7 +60,7 @@ class PengajuanBpnTemplateService
                 'fields_2' => [
                     ['Jenis / Status Tanah', $jenisTanah],
                     ['Nama Wakif', $namaWakif],
-                    ['Nomor & Tanggal AIW / APAIW', 'Nomor: .......................... Tanggal: ..........................'],
+                    ['No. & Tanggal AIW / APAIW', 'No.: ..........................  Tgl.: ..........................'],
                     ['Luas Tanah', "{$luas} m²"],
                     ['Peruntukan / Penggunaan', $penggunaan],
                     ['Letak Tanah (Alamat)', $alamat],
@@ -69,28 +71,41 @@ class PengajuanBpnTemplateService
                 ],
                 'paragraphs_after' => [
                     'Dengan ini mengajukan permohonan pendaftaran tanah wakaf (dan/atau penegasan sebagai Tanah Wakaf sesuai ketentuan jenis tanah) agar diterbitkan Sertipikat Tanah Wakaf atas nama Nazhir tersebut di atas.',
-                    "Sebagai bahan pertimbangan, bersama ini kami lampirkan berkas persyaratan sesuai Permen ATR/Kepala BPN Nomor 2 Tahun 2017:\n1. Akta Ikrar Wakaf (AIW) atau Akta Pengganti Akta Ikrar Wakaf (APAIW);\n2. Surat Pengesahan Nazhir dari KUA Kecamatan setempat;\n3. Surat Pernyataan tidak dalam sengketa, perkara, sita, dan tidak dijaminkan;\n4. Surat Ukur / Peta Bidang Tanah;\n5. Sertipikat hak yang diwakafkan atau Bukti kepemilikan/perolehan tanah yang sah;\n6. Surat izin pelepasan / izin pejabat berwenang (apabila dipersyaratkan sesuai jenis tanah).",
+                ],
+                'list_heading' => 'Sebagai bahan pertimbangan, bersama ini kami lampirkan berkas persyaratan sesuai Permen ATR/Kepala BPN Nomor 2 Tahun 2017:',
+                'list_items' => [
+                    'Akta Ikrar Wakaf (AIW) atau Akta Pengganti Akta Ikrar Wakaf (APAIW);',
+                    'Surat Pengesahan Nazhir dari KUA Kecamatan setempat;',
+                    'Surat Pernyataan tidak dalam sengketa, perkara, sita, dan tidak dijaminkan;',
+                    'Surat Ukur / Peta Bidang Tanah;',
+                    'Sertipikat hak yang diwakafkan atau Bukti kepemilikan/perolehan tanah yang sah;',
+                    'Surat izin pelepasan / izin pejabat berwenang (apabila dipersyaratkan sesuai jenis tanah).',
+                ],
+                'closing_paragraphs' => [
                     'Demikian surat permohonan ini kami sampaikan. Atas perhatian dan bantuannya, kami ucapkan terima kasih.',
                 ],
                 'signatures' => [
-                    ['role' => 'Pemohon / Nazhir', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000'],
+                    ['role' => 'Pemohon / Nazhir,', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000', 'show_date' => true],
                 ],
             ],
 
             'permohonan_pengesahan_nazhir' => [
                 'filename' => 'Template_Permohonan_Pengesahan_Nazhir_KUA',
                 'title' => 'SURAT PERMOHONAN PENGESAHAN NAZHIR WAKAF',
-                'subtitle' => 'Ditujukan kepada Kepala Kantor Urusan Agama (KUA) Kecamatan Setempat',
+                'recipient_lines' => [
+                    'Kepada Yth.',
+                    "Kepala Kantor Urusan Agama (KUA) Kecamatan {$kecamatan}",
+                    'di Tempat',
+                ],
+                'salutation' => 'Assalamu’alaikum Warahmatullahi Wabarakatuh,',
                 'paragraphs_before' => [
-                    "Kepada Yth.\nKepala Kantor Urusan Agama (KUA) Kecamatan {$kecamatan}\ndi Tempat",
-                    'Assalamu’alaikum Warahmatullahi Wabarakatuh,',
                     'Sehubungan dengan akan dilaksanakannya pendaftaran tanah wakaf pada Kantor Pertanahan, bersama ini kami mengajukan permohonan penerbitan Surat Pengesahan Nazhir dengan data sebagai berikut:',
                 ],
                 'fields' => [
-                    ['Nama Nazhir (Badan Hukum/Organisasi)', $namaNazhir],
+                    ['Nama Nazhir', $namaNazhir],
                     ['Nama Ketua / Penanggung Jawab', $namaPemohon],
                     ['No. HP / WhatsApp', $noHp],
-                    ['SK / Legalitas Organisasi/Badan Hukum', 'Perkumpulan Nahdlatul Ulama / SK Kepengurusan No: ....................'],
+                    ['SK / Legalitas Nazhir', 'Perkumpulan Nahdlatul Ulama / SK No.: ....................'],
                     ['Alamat Sekretariat Nazhir', '........................................................'],
                 ],
                 'middle_heading' => 'DATA OBJEK TANAH WAKAF YANG DIKELOLA',
@@ -99,19 +114,23 @@ class PengajuanBpnTemplateService
                     ['Luas & Penggunaan', "{$luas} m² — {$penggunaan}"],
                     ['Letak Tanah', "{$alamat}, Ds./Kel. {$kelurahan}, Kec. {$kecamatan}, {$kabupaten}, {$provinsi}"],
                 ],
-                'paragraphs_after' => [
+                'paragraphs_after' => [],
+                'list_heading' => null,
+                'list_items' => [],
+                'closing_paragraphs' => [
                     'Demikian permohonan ini kami ajukan untuk dapat diterbitkan Surat Pengesahan Nazhir sebagai salah satu syarat wajib pendaftaran tanah wakaf di Kantor Pertanahan sesuai Permen ATR/Kepala BPN Nomor 2 Tahun 2017.',
                     'Wassalamu’alaikum Warahmatullahi Wabarakatuh.',
                 ],
                 'signatures' => [
-                    ['role' => 'Pemohon / Pengurus Nazhir', 'name' => $namaPemohon, 'note' => 'Stempel & Tanda Tangan'],
+                    ['role' => 'Pemohon / Pengurus Nazhir,', 'name' => $namaPemohon, 'note' => 'Stempel & Tanda Tangan', 'show_date' => true],
                 ],
             ],
 
             'pernyataan_bebas_sengketa' => [
                 'filename' => 'Template_Surat_Pernyataan_Bebas_Sengketa_Nazhir',
                 'title' => 'SURAT PERNYATAAN TIDAK DALAM SENGKETA, PERKARA, SITA, DAN TIDAK DIJAMINKAN',
-                'subtitle' => 'Lampiran Wajib Pendaftaran Tanah Wakaf (Pasal 6, Pasal 8 & Pasal 9 Permen ATR/BPN No. 2 Tahun 2017)',
+                'recipient_lines' => [],
+                'salutation' => null,
                 'paragraphs_before' => [
                     'Yang bertanda tangan di bawah ini:',
                 ],
@@ -131,21 +150,28 @@ class PengajuanBpnTemplateService
                     ['Penggunaan', $penggunaan],
                     ['Letak Tanah', "{$alamat}, Ds./Kel. {$kelurahan}, Kec. {$kecamatan}, {$kabupaten}, {$provinsi}"],
                 ],
-                'paragraphs_after' => [
-                    'Dengan ini menyatakan dengan sebenarnya dan sanggup diangkat sumpah bahwa bidang tanah wakaf tersebut di atas:',
-                    "1. Tidak sedang dalam sengketa dengan pihak mana pun, baik mengenai batas maupun kepemilikan;\n2. Tidak sedang menjadi objek perkara di pengadilan atau instansi berwenang lainnya;\n3. Tidak sedang dalam sita jaminan atau sita eksekusi;\n4. Tidak sedang dijaminkan / dibebani hak tanggungan atau jaminan utang dalam bentuk apa pun.",
+                'paragraphs_after' => [],
+                'list_heading' => 'Dengan ini menyatakan dengan sebenarnya dan sanggup diangkat sumpah bahwa bidang tanah wakaf tersebut di atas:',
+                'list_items' => [
+                    'Tidak sedang dalam sengketa dengan pihak mana pun, baik mengenai batas maupun kepemilikan;',
+                    'Tidak sedang menjadi objek perkara di pengadilan atau instansi berwenang lainnya;',
+                    'Tidak sedang dalam sita jaminan atau sita eksekusi;',
+                    'Tidak sedang dijaminkan / dibebani hak tanggungan atau jaminan utang dalam bentuk apa pun.',
+                ],
+                'closing_paragraphs' => [
                     'Apabila di kemudian hari pernyataan ini terbukti tidak benar, maka segala akibat hukum yang timbul sepenuhnya menjadi tanggung jawab saya selaku penandatangan pernyataan ini.',
                     'Demikian surat pernyataan ini dibuat dengan sebenarnya untuk melengkapi persyaratan pendaftaran Tanah Wakaf di Kantor Pertanahan.',
                 ],
                 'signatures' => [
-                    ['role' => 'Yang Menyatakan (Nazhir)', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000'],
+                    ['role' => 'Yang Menyatakan (Nazhir),', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000', 'show_date' => true],
                 ],
             ],
 
             'pernyataan_bebas_sengketa_desa' => [
                 'filename' => 'Template_Surat_Pernyataan_Keterangan_Bebas_Sengketa_Adat_TN',
                 'title' => 'SURAT PERNYATAAN / KETERANGAN TIDAK DALAM SENGKETA, PERKARA, SITA, DAN TIDAK DIJAMINKAN',
-                'subtitle' => 'Khusus Tanah Milik Adat Belum Terdaftar / Tanah Negara (Pasal 7 & Pasal 11 Permen ATR/BPN No. 2 Tahun 2017)',
+                'recipient_lines' => [],
+                'salutation' => null,
                 'paragraphs_before' => [
                     'Yang bertanda tangan di bawah ini (Nazhir / Wakif):',
                 ],
@@ -165,23 +191,34 @@ class PengajuanBpnTemplateService
                     ['Penggunaan', $penggunaan],
                     ['Letak Tanah', "{$alamat}, Ds./Kel. {$kelurahan}, Kec. {$kecamatan}, {$kabupaten}, {$provinsi}"],
                 ],
-                'paragraphs_after' => [
-                    'Dengan ini menyatakan dengan sebenarnya bahwa bidang tanah wakaf tersebut di atas tidak sedang dalam sengketa dengan pihak mana pun, tidak sedang dalam perkara, tidak dalam sita, dan tidak sedang dijaminkan kepada pihak mana pun.',
+                'paragraphs_after' => [],
+                'list_heading' => 'Dengan ini menyatakan dengan sebenarnya bahwa bidang tanah wakaf tersebut di atas:',
+                'list_items' => [
+                    'Tidak sedang dalam sengketa batas maupun kepemilikan dengan pihak mana pun;',
+                    'Tidak sedang menjadi objek perkara di pengadilan atau instansi lainnya;',
+                    'Tidak sedang dalam sita jaminan atau sita eksekusi;',
+                    'Tidak sedang dijaminkan kepada pihak mana pun.',
+                ],
+                'closing_paragraphs' => [
                     'Surat pernyataan ini turut diketahui dan dibenarkan oleh Kepala Desa / Lurah / Tokoh Masyarakat setempat sebagaimana tanda tangan di bawah ini untuk keperluan permohonan Keputusan Penegasan dan penerbitan Sertipikat Tanah Wakaf di Kantor Pertanahan.',
                 ],
                 'signatures' => [
-                    ['role' => "Mengetahui,\nKepala Desa / Lurah {$kelurahan}", 'name' => '....................................', 'note' => 'Stempel & Tanda Tangan'],
-                    ['role' => 'Yang Menyatakan (Nazhir / Wakif)', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000'],
+                    ['role' => "Mengetahui,\nKepala Desa / Lurah {$kelurahan}", 'name' => '....................................', 'note' => 'Stempel & Tanda Tangan', 'show_date' => false],
+                    ['role' => 'Yang Menyatakan (Nazhir / Wakif),', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000', 'show_date' => true],
                 ],
             ],
 
             'permohonan_pengukuran_kadasteral' => [
                 'filename' => 'Template_Formulir_Permohonan_Pengukuran_Peta_Bidang_Tanah',
                 'title' => 'FORMULIR PERMOHONAN PENGUKURAN KADASTERAL (PETA BIDANG TANAH)',
-                'subtitle' => 'Rujukan: Lampiran II Bagian IV.1 & Lampiran III Perka BPN No. 1 Tahun 2010 serta Suplemen Buku Saku Wakaf',
+                'recipient_lines' => [
+                    'Kepada Yth.',
+                    "Kepala Kantor Pertanahan {$kabupaten}",
+                    'di Tempat',
+                ],
+                'salutation' => 'Dengan hormat,',
                 'paragraphs_before' => [
-                    "Kepada Yth.\nKepala Kantor Pertanahan {$kabupaten}\ndi Tempat",
-                    'Dengan hormat, yang bertanda tangan di bawah ini mengajukan permohonan Pengukuran Kadasteral untuk penerbitan Peta Bidang Tanah / Surat Ukur dalam rangka pendaftaran Tanah Wakaf:',
+                    'Yang bertanda tangan di bawah ini mengajukan permohonan Pengukuran Kadasteral untuk penerbitan Peta Bidang Tanah / Surat Ukur dalam rangka pendaftaran Tanah Wakaf:',
                 ],
                 'fields' => [
                     ['Nama Pemohon / Kuasa', $namaPemohon],
@@ -190,33 +227,38 @@ class PengajuanBpnTemplateService
                     ['No. HP / WhatsApp', $noHp],
                     ['Alamat Pemohon', '........................................................'],
                 ],
-                'middle_heading' => 'DATA BIDANG TANAH & PERNYATAAN PEMASANGAN TANDA BATAS',
+                'middle_heading' => 'DATA BIDANG TANAH & BATAS BIDANG',
                 'fields_2' => [
                     ['Letak Bidang Tanah', $alamat],
-                    ['Desa / Kelurahan', $kelurahan],
-                    ['Kecamatan', $kecamatan],
-                    ['Kabupaten / Kota', $kabupaten],
-                    ['Provinsi', $provinsi],
-                    ['Perkiraan Luas Tanah', "{$luas} m²"],
-                    ['Penggunaan Tanah', $penggunaan],
-                    ['Batas Utara (Pemilik & TTD)', 'Nama: ....................................   (TTD: ...............)'],
-                    ['Batas Selatan (Pemilik & TTD)', 'Nama: ....................................   (TTD: ...............)'],
-                    ['Batas Timur (Pemilik & TTD)', 'Nama: ....................................   (TTD: ...............)'],
-                    ['Batas Barat (Pemilik & TTD)', 'Nama: ....................................   (TTD: ...............)'],
+                    ['Desa / Kelurahan / Kec.', "{$kelurahan} / Kec. {$kecamatan}"],
+                    ['Kabupaten / Kota / Prov.', "{$kabupaten} / {$provinsi}"],
+                    ['Perkiraan Luas & Penggunaan', "{$luas} m² — {$penggunaan}"],
+                    ['Batas Utara (Pemilik & TTD)', 'Nama: ..................................  (TTD: ...............)'],
+                    ['Batas Selatan (Pemilik & TTD)', 'Nama: ..................................  (TTD: ...............)'],
+                    ['Batas Timur (Pemilik & TTD)', 'Nama: ..................................  (TTD: ...............)'],
+                    ['Batas Barat (Pemilik & TTD)', 'Nama: ..................................  (TTD: ...............)'],
                 ],
                 'paragraphs_after' => [
-                    'PERNYATAAN PEMASANGAN TANDA BATAS: Dengan ini saya menyatakan bahwa tanda batas bidang tanah (patok) telah dipasang secara permanen dan disetujui oleh pemilik tanah yang berbatasan. Saya atau kuasa saya bersedia hadir di lokasi pada saat petugas ukur Kantor Pertanahan melaksanakan pengukuran lapangan.',
-                    "Lampiran Berkas Pengukuran:\n1. Fotokopi KTP & KK Pemohon (dan Kuasa beserta Surat Kuasa bila dikuasakan);\n2. Fotokopi Akta Pendirian & Pengesahan Badan Hukum (bagi Nazhir Badan Hukum);\n3. Alas hak / bukti kepemilikan dan dokumen wakaf (AIW/APAIW);\n4. Fotokopi SPPT PBB tahun berjalan (apabila ada).",
+                    'Pernyataan Pemasangan Tanda Batas: Dengan ini saya menyatakan bahwa tanda batas bidang tanah (patok) telah dipasang secara permanen dan disetujui oleh pemilik tanah yang berbatasan. Saya atau kuasa saya bersedia hadir di lokasi pada saat petugas ukur Kantor Pertanahan melaksanakan pengukuran lapangan.',
                 ],
+                'list_heading' => 'Bersama ini kami lampirkan berkas pengukuran:',
+                'list_items' => [
+                    'Fotokopi KTP & KK Pemohon (dan Kuasa beserta Surat Kuasa bila dikuasakan);',
+                    'Fotokopi Akta Pendirian & Pengesahan Badan Hukum (bagi Nazhir Badan Hukum);',
+                    'Alas hak / bukti kepemilikan dan dokumen wakaf (AIW/APAIW);',
+                    'Fotokopi SPPT PBB tahun berjalan (apabila ada).',
+                ],
+                'closing_paragraphs' => [],
                 'signatures' => [
-                    ['role' => 'Pemohon / Nazhir', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000'],
+                    ['role' => 'Pemohon / Nazhir,', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000', 'show_date' => true],
                 ],
             ],
 
             'pernyataan_penguasaan_fisik' => [
                 'filename' => 'Template_Surat_Pernyataan_Penguasaan_Fisik_dan_Riwayat_Tanah',
-                'title' => 'SURAT PERNYATAAN PENGUASAAN FISIK BIDANG TANAH & KETERANGAN RIWAYAT TANAH',
-                'subtitle' => 'Kelengkapan Bukti Kepemilikan / Perolehan Tanah untuk Tanah Adat Belum Terdaftar & Tanah Negara',
+                'title' => 'SURAT PERNYATAAN PENGUASAAN FISIK BIDANG TANAH & RIWAYAT TANAH',
+                'recipient_lines' => [],
+                'salutation' => null,
                 'paragraphs_before' => [
                     'Yang bertanda tangan di bawah ini:',
                 ],
@@ -230,29 +272,33 @@ class PengajuanBpnTemplateService
                 'middle_heading' => 'DATA BIDANG TANAH & RIWAYAT PEROLEHAN',
                 'fields_2' => [
                     ['Letak Bidang Tanah', "{$alamat}, Ds./Kel. {$kelurahan}, Kec. {$kecamatan}, {$kabupaten}, {$provinsi}"],
-                    ['Luas Tanah', "{$luas} m²"],
-                    ['Penggunaan Saat Ini', $penggunaan],
-                    ['Nomor C Desa / Persil / Kohir / NOP PBB', '........................................................'],
+                    ['Luas & Penggunaan Saat Ini', "{$luas} m² — {$penggunaan}"],
+                    ['No. C Desa / Persil / NOP PBB', '........................................................'],
                     ['Asal Perolehan Tanah', 'Warisan / Jual Beli / Hibah / Wakaf sejak tahun: ....................'],
-                    ['Nama Wakif / Pemilik Sebelumnya', $namaWakif],
+                    ['Nama Wakif / Pemilik Semula', $namaWakif],
                     ['Batas Utara / Selatan', 'Utara: ......................  |  Selatan: ......................'],
                     ['Batas Timur / Barat', 'Timur: ......................  |  Barat: ......................'],
                 ],
                 'paragraphs_after' => [
                     'Dengan ini menyatakan dengan sebenarnya bahwa bidang tanah tersebut di atas benar dikuasai secara fisik dengan itikad baik, terus-menerus, tidak pernah dipersengketakan, dan telah diserahkan sebagai harta benda wakaf untuk dikelola oleh Nazhir sesuai peruntukannya.',
+                ],
+                'list_heading' => null,
+                'list_items' => [],
+                'closing_paragraphs' => [
                     'Pernyataan ini disaksikan oleh dua orang saksi yang mengetahui riwayat penguasaan tanah tersebut dan diketahui oleh Kepala Desa / Lurah setempat.',
                 ],
                 'signatures' => [
-                    ['role' => 'Saksi I / Saksi II', 'name' => "1. ..........................\n2. ..........................", 'note' => ''],
-                    ['role' => "Mengetahui,\nKepala Desa / Lurah {$kelurahan}", 'name' => '....................................', 'note' => 'Stempel Desa/Kelurahan'],
-                    ['role' => 'Yang Menyatakan', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000'],
+                    ['role' => "Saksi-Saksi:\n1. ............................\n2. ............................", 'name' => 'TTD Saksi I & II', 'note' => '', 'show_date' => false],
+                    ['role' => "Mengetahui,\nKepala Desa / Lurah {$kelurahan}", 'name' => '....................................', 'note' => 'Stempel Desa/Kelurahan', 'show_date' => false],
+                    ['role' => 'Yang Menyatakan,', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000', 'show_date' => true],
                 ],
             ],
 
             'izin_pelepasan_hpl_hm' => [
                 'filename' => 'Template_Surat_Izin_Pelepasan_Pemegang_HPL_atau_Hak_Milik',
                 'title' => 'SURAT IZIN TERTULIS / PELEPASAN HAK DARI PEMEGANG HPL ATAU HAK MILIK',
-                'subtitle' => 'Lampiran Wajib Sebelum Penandatanganan AIW (Pasal 3 ayat (3) & Pasal 9 Permen ATR/BPN No. 2 Tahun 2017)',
+                'recipient_lines' => [],
+                'salutation' => null,
                 'paragraphs_before' => [
                     'Yang bertanda tangan di bawah ini selaku Pemegang Hak Pengelolaan (HPL) / Pemegang Hak Milik (HM):',
                 ],
@@ -273,20 +319,27 @@ class PengajuanBpnTemplateService
                 ],
                 'paragraphs_after' => [
                     'Dengan ini memberikan IZIN TERTULIS DAN PELEPASAN HAK atas bagian/bidang tanah tersebut di atas untuk diwakafkan untuk selama-lamanya dan didaftarkan menjadi Sertipikat Tanah Wakaf atas nama Nazhir sesuai ketentuan Peraturan Menteri ATR/Kepala BPN Nomor 2 Tahun 2017.',
+                ],
+                'list_heading' => null,
+                'list_items' => [],
+                'closing_paragraphs' => [
                     'Demikian surat izin pelepasan ini dibuat untuk digunakan sebagai syarat sah pembuatan Akta Ikrar Wakaf (AIW) dan pendaftaran Tanah Wakaf pada Kantor Pertanahan.',
                 ],
                 'signatures' => [
-                    ['role' => 'Pemegang HPL / Hak Milik', 'name' => '....................................', 'note' => 'Materai Rp10.000 & Stempel'],
+                    ['role' => 'Pemegang HPL / Hak Milik,', 'name' => '....................................', 'note' => 'Materai Rp10.000 & Stempel', 'show_date' => true],
                 ],
             ],
 
             'permohonan_izin_pengalihan' => [
                 'filename' => 'Template_Surat_Permohonan_Izin_Pengalihan_Pejabat_Berwenang',
                 'title' => 'SURAT PERMOHONAN IZIN PENGALIHAN HAK UNTUK WAKAF',
-                'subtitle' => 'Khusus Sertipikat HGU / HGB / HP di atas Tanah Negara dengan Catatan Izin Pengalihan (Pasal 5 Permen ATR/BPN No. 2/2017)',
+                'recipient_lines' => [
+                    'Kepada Yth.',
+                    "Pejabat Berwenang / Kepala Kantor Pertanahan {$kabupaten}",
+                    'di Tempat',
+                ],
+                'salutation' => 'Dengan hormat,',
                 'paragraphs_before' => [
-                    "Kepada Yth.\nPejabat Berwenang / Kepala Kantor Pertanahan {$kabupaten}\ndi Tempat",
-                    'Dengan hormat,',
                     'Yang bertanda tangan di bawah ini:',
                 ],
                 'fields' => [
@@ -304,10 +357,14 @@ class PengajuanBpnTemplateService
                 ],
                 'paragraphs_after' => [
                     'Sehubungan dengan rencana perwakafan bidang tanah tersebut untuk kepentingan ibadah dan/atau kesejahteraan umum sesuai syariah, bersama ini kami mohon izin pengalihan hak dari Pejabat Berwenang sesuai ketentuan Pasal 5 Permen ATR/Kepala BPN Nomor 2 Tahun 2017 sebelum penandatanganan Akta Ikrar Wakaf (AIW).',
+                ],
+                'list_heading' => null,
+                'list_items' => [],
+                'closing_paragraphs' => [
                     'Demikian permohonan ini kami sampaikan, atas perhatian dan persetujuannya kami ucapkan terima kasih.',
                 ],
                 'signatures' => [
-                    ['role' => 'Pemohon / Wakif / Nazhir', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000'],
+                    ['role' => 'Pemohon / Wakif / Nazhir,', 'name' => $namaPemohon, 'note' => 'Materai Rp10.000', 'show_date' => true],
                 ],
             ],
         ];
@@ -316,7 +373,7 @@ class PengajuanBpnTemplateService
     }
 
     /**
-     * Download template in requested format ('docx' or 'pdf').
+     * Download or stream-preview template in requested format ('docx' or 'pdf').
      */
     public function download(string $templateKey, Request $request)
     {
@@ -402,17 +459,19 @@ class PengajuanBpnTemplateService
         $align = $opts['align'] ?? 'left';
         $bold = !empty($opts['bold']);
         $italic = !empty($opts['italic']);
-        $size = (int) ($opts['size'] ?? 22); // half-points: 22 = 11pt
-        $color = $opts['color'] ?? '1E293B';
+        $underline = !empty($opts['underline']);
+        $size = (int) ($opts['size'] ?? 21); // 21 = 10.5pt
+        $color = $opts['color'] ?? '0F172A';
         $spaceBefore = (int) ($opts['before'] ?? 0);
-        $spaceAfter = (int) ($opts['after'] ?? 120);
-        $borderBottom = !empty($opts['border_bottom']);
+        $spaceAfter = (int) ($opts['after'] ?? 100);
+        $indentLeft = (int) ($opts['indent_left'] ?? 0);
+        $hanging = (int) ($opts['hanging'] ?? 0);
 
         $pPr = '<w:pPr>';
         $pPr .= '<w:jc w:val="' . $align . '"/>';
-        $pPr .= '<w:spacing w:before="' . $spaceBefore . '" w:after="' . $spaceAfter . '" w:line="276" w:lineRule="auto"/>';
-        if ($borderBottom) {
-            $pPr .= '<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="6" w:color="006400"/></w:pBdr>';
+        $pPr .= '<w:spacing w:before="' . $spaceBefore . '" w:after="' . $spaceAfter . '" w:line="260" w:lineRule="auto"/>';
+        if ($indentLeft > 0 || $hanging > 0) {
+            $pPr .= '<w:ind w:left="' . $indentLeft . '" w:hanging="' . $hanging . '"/>';
         }
         $pPr .= '</w:pPr>';
 
@@ -422,6 +481,9 @@ class PengajuanBpnTemplateService
         }
         if ($italic) {
             $rPr .= '<w:i/>';
+        }
+        if ($underline) {
+            $rPr .= '<w:u w:val="single"/>';
         }
         $rPr .= '</w:rPr>';
 
@@ -442,14 +504,14 @@ class PengajuanBpnTemplateService
         $rowsXml = '';
         foreach ($fields as [$label, $value]) {
             $rowsXml .= '<w:tr>'
-                . '<w:tc><w:tcPr><w:tcW w:w="3400" w:type="dxa"/><w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar></w:tcPr>'
-                . $this->xmlParagraph($label, ['bold' => true, 'size' => 21, 'after' => 40])
+                . '<w:tc><w:tcPr><w:tcW w:w="3200" w:type="dxa"/><w:tcMar><w:top w:w="35" w:type="dxa"/><w:bottom w:w="35" w:type="dxa"/></w:tcMar></w:tcPr>'
+                . $this->xmlParagraph($label, ['bold' => true, 'size' => 20, 'after' => 20])
                 . '</w:tc>'
-                . '<w:tc><w:tcPr><w:tcW w:w="300" w:type="dxa"/><w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar></w:tcPr>'
-                . $this->xmlParagraph(':', ['bold' => true, 'size' => 21, 'after' => 40, 'align' => 'center'])
+                . '<w:tc><w:tcPr><w:tcW w:w="300" w:type="dxa"/><w:tcMar><w:top w:w="35" w:type="dxa"/><w:bottom w:w="35" w:type="dxa"/></w:tcMar></w:tcPr>'
+                . $this->xmlParagraph(':', ['bold' => true, 'size' => 20, 'after' => 20, 'align' => 'center'])
                 . '</w:tc>'
-                . '<w:tc><w:tcPr><w:tcW w:w="5600" w:type="dxa"/><w:tcMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tcMar></w:tcPr>'
-                . $this->xmlParagraph($value, ['size' => 21, 'after' => 40])
+                . '<w:tc><w:tcPr><w:tcW w:w="5800" w:type="dxa"/><w:tcMar><w:top w:w="35" w:type="dxa"/><w:bottom w:w="35" w:type="dxa"/></w:tcMar></w:tcPr>'
+                . $this->xmlParagraph($value, ['size' => 20, 'after' => 20])
                 . '</w:tc>'
                 . '</w:tr>';
         }
@@ -461,67 +523,152 @@ class PengajuanBpnTemplateService
 
     private function xmlSignatureTable(array $signatures): string
     {
-        $count = max(1, count($signatures));
-        $colW = (int) floor(9300 / $count);
-        $cells = '';
-        foreach ($signatures as $sig) {
-            $content = $this->xmlParagraph('.........................., .................... 20....', ['align' => 'center', 'size' => 20, 'after' => 60]);
-            $content .= $this->xmlParagraph($sig['role'], ['align' => 'center', 'bold' => true, 'size' => 21, 'after' => 160]);
-            if (!empty($sig['note'])) {
-                $content .= $this->xmlParagraph('[' . $sig['note'] . ']', ['align' => 'center', 'italic' => true, 'size' => 18, 'color' => '64748B', 'before' => 140, 'after' => 260]);
-            } else {
-                $content .= $this->xmlParagraph('', ['after' => 420]);
-            }
-            $content .= $this->xmlParagraph('( ' . $sig['name'] . ' )', ['align' => 'center', 'bold' => true, 'size' => 21, 'after' => 40]);
+        $count = count($signatures);
+        if ($count === 0) {
+            return '';
+        }
 
-            $cells .= '<w:tc><w:tcPr><w:tcW w:w="' . $colW . '" w:type="dxa"/></w:tcPr>' . $content . '</w:tc>';
+        $cells = '';
+        if ($count === 1) {
+            // Standard Indonesian official letter: right-aligned single signature
+            $cells .= '<w:tc><w:tcPr><w:tcW w:w="4800" w:type="dxa"/></w:tcPr>' . $this->xmlParagraph('', ['after' => 0]) . '</w:tc>';
+            $cells .= $this->xmlSignatureCell($signatures[0], 4500);
+        } else {
+            $colW = (int) floor(9300 / $count);
+            foreach ($signatures as $sig) {
+                $cells .= $this->xmlSignatureCell($sig, $colW);
+            }
         }
 
         return '<w:tbl><w:tblPr><w:tblW w:w="9300" w:type="dxa"/><w:tblBorders>'
             . '<w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/>'
-            . '</w:tblBorders></w:tblPr><w:tr>' . $cells . '</w:tr></w:tbl>';
+            . '</w:tblBorders></w:tblPr><w:tr><w:trPr><w:cantSplit/></w:trPr>' . $cells . '</w:tr></w:tbl>';
+    }
+
+    private function xmlSignatureCell(array $sig, int $width): string
+    {
+        $showDate = !empty($sig['show_date']);
+        $content = $showDate
+            ? $this->xmlParagraph('.........................., .................... 20....', ['align' => 'center', 'size' => 19, 'after' => 50])
+            : $this->xmlParagraph('', ['align' => 'center', 'size' => 19, 'after' => 50]);
+
+        $content .= $this->xmlParagraph($sig['role'], ['align' => 'center', 'bold' => true, 'size' => 20, 'after' => 120]);
+
+        if (!empty($sig['note'])) {
+            $content .= $this->xmlParagraph('[' . $sig['note'] . ']', ['align' => 'center', 'italic' => true, 'size' => 17, 'color' => '64748B', 'before' => 120, 'after' => 220]);
+        } else {
+            $content .= $this->xmlParagraph('', ['after' => 380]);
+        }
+
+        $content .= $this->xmlParagraph('( ' . $sig['name'] . ' )', ['align' => 'center', 'bold' => true, 'underline' => true, 'size' => 20, 'after' => 20]);
+
+        return '<w:tc><w:tcPr><w:tcW w:w="' . $width . '" w:type="dxa"/></w:tcPr>' . $content . '</w:tc>';
     }
 
     private function documentXml(array $tpl): string
     {
         $body = '';
+
+        // Clean centered document title (no Kop/header)
         $body .= $this->xmlParagraph($tpl['title'], [
             'align' => 'center',
             'bold' => true,
-            'size' => 26,
+            'underline' => true,
+            'size' => 24,
             'color' => '0F172A',
-            'after' => 200,
+            'after' => 180,
         ]);
 
-        foreach ($tpl['paragraphs_before'] as $p) {
-            $body .= $this->xmlParagraph($p, ['size' => 22, 'after' => 120]);
+        // Recipient block (left-aligned, never justified)
+        if (!empty($tpl['recipient_lines'])) {
+            $lastIdx = count($tpl['recipient_lines']) - 1;
+            foreach ($tpl['recipient_lines'] as $idx => $line) {
+                $body .= $this->xmlParagraph($line, [
+                    'align' => 'left',
+                    'size' => 20,
+                    'after' => $idx === $lastIdx ? 140 : 20,
+                ]);
+            }
         }
 
+        // Salutation (left-aligned)
+        if (!empty($tpl['salutation'])) {
+            $body .= $this->xmlParagraph($tpl['salutation'], [
+                'align' => 'left',
+                'size' => 20,
+                'after' => 80,
+            ]);
+        }
+
+        // Intro prose
+        foreach ($tpl['paragraphs_before'] as $p) {
+            $body .= $this->xmlParagraph($p, ['align' => 'both', 'size' => 20, 'after' => 80]);
+        }
+
+        // Fields 1
         if (!empty($tpl['fields'])) {
             $body .= $this->xmlFieldsTable($tpl['fields']);
         }
 
+        // Middle heading
         if (!empty($tpl['middle_heading'])) {
             $body .= $this->xmlParagraph($tpl['middle_heading'], [
+                'align' => 'left',
                 'bold' => true,
-                'size' => 22,
-                'color' => '006400',
-                'before' => 180,
-                'after' => 100,
+                'size' => 20,
+                'color' => '0F172A',
+                'before' => 140,
+                'after' => 60,
             ]);
         }
 
+        // Fields 2
         if (!empty($tpl['fields_2'])) {
             $body .= $this->xmlFieldsTable($tpl['fields_2']);
         }
 
-        $body .= $this->xmlParagraph('', ['after' => 60]);
-
-        foreach ($tpl['paragraphs_after'] as $p) {
-            $body .= $this->xmlParagraph($p, ['size' => 22, 'after' => 120, 'align' => 'both']);
+        // Paragraphs after tables
+        if (!empty($tpl['paragraphs_after'])) {
+            foreach ($tpl['paragraphs_after'] as $idx => $p) {
+                $body .= $this->xmlParagraph($p, [
+                    'align' => 'both',
+                    'size' => 20,
+                    'before' => $idx === 0 ? 100 : 0,
+                    'after' => 80,
+                ]);
+            }
         }
 
-        $body .= $this->xmlParagraph('', ['after' => 140]);
+        // Numbered list block (clean hanging indent, never squashed with \n)
+        if (!empty($tpl['list_heading'])) {
+            $body .= $this->xmlParagraph($tpl['list_heading'], [
+                'align' => 'both',
+                'size' => 20,
+                'before' => empty($tpl['paragraphs_after']) ? 100 : 20,
+                'after' => 60,
+            ]);
+        }
+        if (!empty($tpl['list_items'])) {
+            $lastItem = count($tpl['list_items']) - 1;
+            foreach ($tpl['list_items'] as $idx => $item) {
+                $body .= $this->xmlParagraph(($idx + 1) . '.  ' . $item, [
+                    'align' => 'both',
+                    'size' => 20,
+                    'indent_left' => 360,
+                    'hanging' => 260,
+                    'after' => $idx === $lastItem ? 100 : 40,
+                ]);
+            }
+        }
+
+        // Closing paragraphs
+        if (!empty($tpl['closing_paragraphs'])) {
+            foreach ($tpl['closing_paragraphs'] as $p) {
+                $body .= $this->xmlParagraph($p, ['align' => 'both', 'size' => 20, 'after' => 80]);
+            }
+        }
+
+        $body .= $this->xmlParagraph('', ['after' => 80]);
 
         if (!empty($tpl['signatures'])) {
             $body .= $this->xmlSignatureTable($tpl['signatures']);
@@ -529,7 +676,7 @@ class PengajuanBpnTemplateService
 
         $sectPr = '<w:sectPr>'
             . '<w:pgSz w:w="11906" w:h="16838"/>'
-            . '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/>'
+            . '<w:pgMar w:top="907" w:right="1020" w:bottom="907" w:left="1247" w:header="567" w:footer="567" w:gutter="0"/>'
             . '</w:sectPr>';
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -571,7 +718,7 @@ class PengajuanBpnTemplateService
             . '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
             . '<w:docDefaults><w:rPrDefault><w:rPr>'
             . '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>'
-            . '<w:sz w:val="22"/><w:szCs w:val="22"/>'
+            . '<w:sz w:val="20"/><w:szCs w:val="20"/>'
             . '</w:rPr></w:rPrDefault></w:docDefaults>'
             . '</w:styles>';
     }

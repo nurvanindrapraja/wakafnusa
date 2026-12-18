@@ -1,7 +1,7 @@
 <x-public-layout>
     @section('title', 'Pendataan Tanah Wakaf yang Akan Diajukan ke BPN')
 
-    <div class="py-12 pt-32 md:pt-36 bg-surface-50 min-h-screen">
+    <div class="pb-12 pt-32 bg-surface-50 min-h-screen" style="padding-top: 7.5rem;">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Back Link -->
@@ -550,10 +550,79 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem;
+            gap: 0.75rem 1rem;
             padding: 1rem 1.5rem;
             background: #f8fafc;
             border-bottom: 1px solid #e2e8f0;
+        }
+        .tpl-modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .tpl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+        .tpl-btn--word {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        .tpl-btn--word:hover {
+            background-color: #dbeafe;
+            border-color: #93c5fd;
+        }
+        .tpl-btn--pdf {
+            background-color: #006400;
+            color: #ffffff;
+            border: 1px solid #006400;
+        }
+        .tpl-btn--pdf:hover {
+            background-color: #004d00;
+            border-color: #004d00;
+        }
+        .tpl-btn--pdf-outline {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        .tpl-btn--pdf-outline:hover {
+            background-color: #fee2e2;
+            border-color: #fca5a5;
+        }
+        .tpl-btn--sm {
+            padding: 0.42rem 0.8rem;
+            font-size: 0.75rem;
+            border-radius: 0.6rem;
+        }
+        .tpl-close-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .tpl-close-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a;
         }
         .tpl-modal-body {
             flex: 1;
@@ -577,15 +646,21 @@
                 <h1 id="tplPreviewTitle" class="text-sm font-black text-surface-900 truncate">Pratinjau Template Dokumen PDF</h1>
                 <p class="text-xs text-surface-500">Periksa isi template sebelum mengunduh untuk dicetak atau diedit.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a id="tplPreviewDownloadDocx" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-colors">
+            <div class="tpl-modal-actions">
+                <a id="tplPreviewDownloadDocx" href="#" class="tpl-btn tpl-btn--word">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
                     Download Word (.docx)
                 </a>
-                <a id="tplPreviewDownloadPdf" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-nu-green-600 hover:bg-nu-green-700 text-white text-xs font-bold transition-colors">
+                <a id="tplPreviewDownloadPdf" href="#" class="tpl-btn tpl-btn--pdf">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
                     Download PDF
                 </a>
                 <form method="dialog" style="margin: 0;">
-                    <button type="submit" value="close" class="p-2 rounded-xl text-surface-500 hover:bg-surface-200 transition-colors" aria-label="Tutup pratinjau template">
+                    <button type="submit" value="close" class="tpl-close-btn" aria-label="Tutup pratinjau template">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -816,7 +891,7 @@
                                 <button type="button"
                                         data-template-key="${escapeHtml(doc.template_key)}"
                                         data-template-format="docx"
-                                        class="btn-download-template inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-colors">
+                                        class="btn-download-template tpl-btn tpl-btn--word tpl-btn--sm">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                                     Template Word (.docx)
                                 </button>
@@ -824,7 +899,7 @@
                                         data-template-key="${escapeHtml(doc.template_key)}"
                                         data-template-format="pdf"
                                         data-template-title="${escapeHtml(doc.template_label || doc.label)}"
-                                        class="btn-download-template inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors">
+                                        class="btn-download-template tpl-btn tpl-btn--pdf-outline tpl-btn--sm">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                     Preview &amp; Template PDF
                                 </button>
