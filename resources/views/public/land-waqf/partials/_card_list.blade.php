@@ -77,6 +77,6 @@
 </div>
 
 <!-- Pagination -->
-<div class="mt-12 ajax-pagination">
+<div class="mt-12 ajax-pagination" style="margin-top: 3rem; padding-top: 0.5rem;">
     {{ $items->links() }}
 </div>

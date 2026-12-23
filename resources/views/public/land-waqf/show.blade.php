@@ -9,7 +9,7 @@
         .leaflet-top, .leaflet-bottom { z-index: 9 !important; }
     </style>
 
-    <div class="py-12 pt-36 bg-surface-50 min-h-screen">
+    <div class="pb-12 pt-32 bg-surface-50 min-h-screen" style="padding-top: 7.5rem;">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav class="flex mb-8" aria-label="Breadcrumb">
                 <ol class="inline-flex items-center space-x-1 md:space-x-3">
