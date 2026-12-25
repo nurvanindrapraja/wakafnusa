@@ -62,7 +62,16 @@
                             <div class="space-y-8">
                                 <div>
                                     <div class="text-[9px] text-surface-400 font-black uppercase tracking-widest mb-1">Alamat Lengkap</div>
-                                    <p class="text-lg text-surface-900 font-bold leading-relaxed">{{ $item->ALAMAT }}</p>
+                                    @php
+                                        $alamatDetail = trim((string) $item->ALAMAT);
+                                        if ($alamatDetail === '' || $alamatDetail === '-') {
+                                            $alamatDetail = implode(', ', array_filter([
+                                                trim((string) $item->KEL),
+                                                trim((string) $item->PROV),
+                                            ])) ?: '-';
+                                        }
+                                    @endphp
+                                    <p class="text-lg text-surface-900 font-bold leading-relaxed">{{ $alamatDetail }}</p>
                                 </div>
                                 <div class="grid grid-cols-2 gap-y-8 gap-x-6">
                                     <div>

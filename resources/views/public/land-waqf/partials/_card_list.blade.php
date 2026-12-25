@@ -22,7 +22,16 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="text-[9px] uppercase text-surface-400 font-black tracking-widest mb-0.5">Alamat</div>
-                            <div class="text-[11px] text-surface-600 font-bold leading-relaxed line-clamp-2">{{ $item->ALAMAT }}</div>
+                            @php
+                                $alamatText = trim((string) $item->ALAMAT);
+                                if ($alamatText === '' || $alamatText === '-') {
+                                    $alamatText = implode(', ', array_filter([
+                                        trim((string) $item->KEL),
+                                        trim((string) $item->PROV),
+                                    ])) ?: '-';
+                                }
+                            @endphp
+                            <div class="text-[11px] text-surface-600 font-bold leading-relaxed line-clamp-2">{{ $alamatText }}</div>
                         </div>
                     </div>
 
